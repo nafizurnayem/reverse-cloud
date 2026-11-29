@@ -37,6 +37,9 @@ export function Header({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const shouldAnimateConsultation = !hasActiveProject;
 
+  const softwareGroups = serviceGroups.filter((g) => g.category !== "hardware");
+  const hardwareGroups = serviceGroups.filter((g) => g.category === "hardware");
+
   const otherNavLinks = [
     { href: "/", label: t("home") },
     { href: "/portfolio", label: t("portfolio") },
@@ -47,7 +50,7 @@ export function Header({
     { href: "/contact", label: t("contact") },
   ];
   const homeNavLinks = [
-    { href: "/services", label: t("services") },
+    { href: "/services", label: `${t("software")} / ${t("hardware")}`, isServices: true },
     { href: "/portfolio", label: t("portfolio") },
     { href: "/pricing", label: t("pricing") },
     { href: "/blog", label: t("blog") },
@@ -149,7 +152,7 @@ export function Header({
 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <div className="flex min-w-0 items-center gap-5">
+        <div className="flex shrink-0 items-center gap-4">
           <Link
             href="/"
             className={cn("flex items-center gap-2.5 font-bold tracking-tight text-foreground transition-opacity hover:opacity-90", isHome && "studio-brand")}
@@ -177,11 +180,13 @@ export function Header({
               {t("home")}
             </Link>
 
-            {/* Services with mega-menu */}
+            {/* Software / Hardware with unified mega-menu */}
             <ServicesNavMenu
-              label={t("services")}
-              groups={serviceGroups}
-              isActive={pathname === "/services" || pathname.startsWith("/services/")}
+              softwareLabel={t("software")}
+              hardwareLabel={t("hardware")}
+              softwareGroups={softwareGroups}
+              hardwareGroups={hardwareGroups}
+              isActive={pathname.startsWith("/services")}
               locale={locale}
             />
 
@@ -218,15 +223,26 @@ export function Header({
 
         {isHome && (
           <nav className="studio-nav-links" aria-label={locale === "bn" ? "প্রধান নেভিগেশন" : "Main navigation"}>
-            {homeNavLinks.map(({ href, label }) => {
-              const isConsultation = href === "/schedule";
+            {homeNavLinks.map((link) => {
+              const isConsultation = link.href === "/schedule";
               const animate = isConsultation && shouldAnimateConsultation;
-              return href === "/services" ? (
-                <ServicesNavMenu key={href} label={label} groups={serviceGroups} isActive={pathname.startsWith("/services")} locale={locale} />
-              ) : (
+              if ("isServices" in link && link.isServices) {
+                return (
+                  <ServicesNavMenu
+                    key="services"
+                    softwareLabel={t("software")}
+                    hardwareLabel={t("hardware")}
+                    softwareGroups={softwareGroups}
+                    hardwareGroups={hardwareGroups}
+                    isActive={false}
+                    locale={locale}
+                  />
+                );
+              }
+              return (
                 <Link
-                  href={href}
-                  key={href}
+                  href={link.href}
+                  key={link.href}
                   className={cn(
                     animate && "consultation-pill-highlight"
                   )}
@@ -239,7 +255,7 @@ export function Header({
                       <span />
                     </span>
                   )}
-                  {label}
+                  {link.label}
                 </Link>
               );
             })}
@@ -320,11 +336,14 @@ export function Header({
               {t("home")}
             </Link>
 
-            {/* Services accordion mega-menu for mobile */}
+            {/* Software accordion mega-menu for mobile */}
+            {/* Software / Hardware accordion mega-menu for mobile */}
             <ServicesNavMenu
-              label={t("services")}
-              groups={serviceGroups}
-              isActive={pathname === "/services" || pathname.startsWith("/services/")}
+              softwareLabel={t("software")}
+              hardwareLabel={t("hardware")}
+              softwareGroups={softwareGroups}
+              hardwareGroups={hardwareGroups}
+              isActive={pathname.startsWith("/services")}
               locale={locale}
               isMobile
               onNavigate={() => setIsMobileMenuOpen(false)}

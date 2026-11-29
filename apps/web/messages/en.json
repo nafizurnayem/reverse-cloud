@@ -209,6 +209,7 @@
       }
     },
     "fields": {
+      "category": "Category",
       "nameEn": "English name",
       "nameBn": "Bangla name",
       "slug": "Slug",
@@ -252,6 +253,8 @@
       "publicSetting": "Public setting"
     },
     "options": {
+      "software": "Software",
+      "hardware": "Hardware",
       "fixed": "Fixed",
       "hourly": "Hourly",
       "retainer": "Retainer",
@@ -274,6 +277,7 @@
       "empty": "No gallery images have been uploaded."
     },
     "errors": {
+      "categoryColumnMissing": "Database migration required: The category column does not exist yet. Please run migration 0038 in your Supabase SQL Editor.",
       "duplicateSlug": "That slug or unique value is already in use.",
       "publishNeedsEnglish": "Add the required English content before publishing.",
       "portfolioNeedsConsent": "Record client consent before publishing this portfolio item.",
@@ -505,6 +509,8 @@
   "Nav": {
     "brand": "Reverse Cloud",
     "home": "Home",
+    "software": "Software",
+    "hardware": "Hardware",
     "services": "Services",
     "portfolio": "Portfolio",
     "blog": "Blog",
@@ -523,6 +529,8 @@
     "linksHeading": "Navigation",
     "servicesHeading": "Services",
     "home": "Home",
+    "software": "Software",
+    "hardware": "Hardware",
     "services": "Services",
     "portfolio": "Portfolio",
     "blog": "Blog",

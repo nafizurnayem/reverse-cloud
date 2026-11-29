@@ -14,7 +14,7 @@ import { ArrowRight, Sparkles, X } from "lucide-react";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ group?: string }>;
+  searchParams: Promise<{ group?: string; category?: string }>;
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -52,8 +52,18 @@ export default async function ServicesPage({ params, searchParams }: Props) {
   ]);
 
   const activeGroup = query?.group ? groups.find((g) => g.slug === query.group) : null;
+  const activeCategory = activeGroup
+    ? activeGroup.category
+    : query?.category === "hardware"
+    ? "hardware"
+    : query?.category === "software"
+    ? "software"
+    : null;
+
   const displayServices = activeGroup
     ? services.filter((s) => activeGroup.services.some((as) => as.slug === s.slug))
+    : activeCategory
+    ? services.filter((s) => s.category === activeCategory)
     : services;
 
   const wizardLabels = {
@@ -110,37 +120,53 @@ export default async function ServicesPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      {groups.length > 0 && (
-        <nav className="mt-12 flex flex-wrap items-center justify-center gap-2 border-b border-border/70 pb-5" aria-label={locale === "bn" ? "সার্ভিস গ্রুপ" : "Service groups"}>
+      <nav className="mt-12 flex flex-wrap items-center justify-center gap-2 border-b border-border/70 pb-5" aria-label={locale === "bn" ? "সার্ভিস ক্যাটাগরি ও গ্রুপ" : "Service categories and groups"}>
+        <Link
+          href="/services"
+          aria-current={!activeGroup && !activeCategory ? "page" : undefined}
+          className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${!activeGroup && !activeCategory ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted"}`}
+        >
+          {locale === "bn" ? "সব সার্ভিস" : "All Services"}
+        </Link>
+        <Link
+          href="/services?category=software"
+          aria-current={!activeGroup && activeCategory === "software" ? "page" : undefined}
+          className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${!activeGroup && activeCategory === "software" ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted"}`}
+        >
+          {locale === "bn" ? "সফটওয়্যার" : "Software"}
+        </Link>
+        <Link
+          href="/services?category=hardware"
+          aria-current={!activeGroup && activeCategory === "hardware" ? "page" : undefined}
+          className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${!activeGroup && activeCategory === "hardware" ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted"}`}
+        >
+          {locale === "bn" ? "হার্ডওয়্যার" : "Hardware"}
+        </Link>
+        {groups.map((group) => (
           <Link
-            href="/services"
-            aria-current={!activeGroup ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${!activeGroup ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted"}`}
+            key={group.id}
+            href={`/services?group=${group.slug}`}
+            aria-current={activeGroup?.id === group.id ? "page" : undefined}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeGroup?.id === group.id ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted"}`}
           >
-            {locale === "bn" ? "সব সার্ভিস" : "All Services"}
+            {group.name}
           </Link>
-          {groups.map((group) => (
-            <Link
-              key={group.id}
-              href={`/services?group=${group.slug}`}
-              aria-current={activeGroup?.id === group.id ? "page" : undefined}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${activeGroup?.id === group.id ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground hover:bg-muted"}`}
-            >
-              {group.name}
-            </Link>
-          ))}
-        </nav>
-      )}
+        ))}
+      </nav>
 
-      {/* Active Group Filter Banner */}
-      {activeGroup ? (
+      {/* Active Group / Category Filter Banner */}
+      {activeGroup || activeCategory ? (
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {locale === "bn" ? "ফিল্টার করা ক্যাটাগরি:" : "Category:"}
             </span>
             <span className="rounded-lg bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
-              {activeGroup.name}
+              {activeGroup
+                ? activeGroup.name
+                : activeCategory === "hardware"
+                ? (locale === "bn" ? "হার্ডওয়্যার সার্ভিস" : "Hardware Services")
+                : (locale === "bn" ? "সফটওয়্যার সার্ভিস" : "Software Services")}
             </span>
             <span className="text-xs text-muted-foreground">
               ({displayServices.length} {locale === "bn" ? "টি সার্ভিস" : displayServices.length === 1 ? "service" : "services"})
@@ -195,9 +221,20 @@ export default async function ServicesPage({ params, searchParams }: Props) {
                   <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground overflow-hidden p-1.5 shrink-0">
                     <ServiceIcon icon={service.icon} className="h-5 w-5" imgClassName="h-5 w-5 object-contain" />
                   </div>
-                  <Badge variant="secondary" className="font-medium text-xs">
-                    {pricingLabel}
-                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                      service.category === "hardware"
+                        ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                        : "border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                    }`}>
+                      {service.category === "hardware"
+                        ? (locale === "bn" ? "হার্ডওয়্যার" : "Hardware")
+                        : (locale === "bn" ? "সফটওয়্যার" : "Software")}
+                    </span>
+                    <Badge variant="secondary" className="font-medium text-xs">
+                      {pricingLabel}
+                    </Badge>
+                  </div>
                 </div>
                 <CardTitle className="text-xl font-bold">{name}</CardTitle>
                 <CardDescription className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">

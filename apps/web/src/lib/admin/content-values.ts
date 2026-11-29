@@ -1,4 +1,5 @@
 export type ContentErrorKey =
+  | "categoryColumnMissing"
   | "duplicateSlug"
   | "publishNeedsEnglish"
   | "portfolioNeedsConsent"
