@@ -5,11 +5,14 @@ import { useLocale } from "next-intl";
 import { LogOut, User } from "lucide-react";
 import { signOut } from "@/app/[locale]/(auth)/actions";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 type Props = {
   name: string;
   email: string;
   avatarUrl?: string | null;
+  className?: string;
+  triggerClassName?: string;
 };
 
 function initials(name: string) {
@@ -21,7 +24,7 @@ function initials(name: string) {
 const HINT_KEY = "um_portal_hinted";
 // Total auto-sequence: 400ms delay + 3000ms open + 300ms close animation = ~3.7s
 
-export function UserMenu({ name, email, avatarUrl }: Props) {
+export function UserMenu({ name, email, avatarUrl, className, triggerClassName }: Props) {
   const locale = useLocale();
   const isBn = locale === "bn";
   const [open, setOpen] = useState(false);
@@ -113,7 +116,7 @@ export function UserMenu({ name, email, avatarUrl }: Props) {
   const displayInitials = initials(name || email);
 
   return (
-    <div ref={ref} className="relative flex shrink-0 items-center" id="user-menu-root">
+    <div ref={ref} className={cn("relative flex shrink-0 items-center", className)} id="user-menu-root">
       {/* Trigger */}
       <button
         type="button"
@@ -122,7 +125,10 @@ export function UserMenu({ name, email, avatarUrl }: Props) {
         aria-expanded={open}
         aria-controls="user-menu-dropdown"
         onClick={handleToggle}
-        className="group flex items-center gap-2 rounded-full border border-border bg-card pl-1 pr-3 py-1 text-xs font-medium text-foreground shadow-subtle transition-all hover:bg-muted hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          "group flex items-center gap-2 rounded-full border border-border/60 bg-transparent pl-1 pr-3 py-1 text-xs font-medium text-foreground transition-all hover:bg-muted/50 hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          triggerClassName,
+        )}
       >
         {/* Avatar circle */}
         <span
