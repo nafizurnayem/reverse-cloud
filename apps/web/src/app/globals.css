@@ -3318,6 +3318,25 @@ details.content-editor-collapsible[open] .content-editor-summary {
   color: rgb(255 255 255 / 0.75);
 }
 
+/* When floating nav is over dark/red sections, ensure Software & Hardware links turn white */
+[data-dark].studio-nav .services-nav-container a,
+[data-dark].studio-nav .services-nav-container span,
+[data-dark].studio-nav .services-nav-container svg,
+[data-dark].studio-nav .studio-nav-links a {
+  color: #fff !important;
+}
+
+[data-dark].studio-nav .services-nav-container a:hover {
+  color: #fff !important;
+  opacity: 0.85;
+}
+
+[data-dark].studio-nav .services-nav-panel a,
+[data-dark].studio-nav .services-nav-panel span,
+[data-dark].studio-nav .services-nav-panel svg {
+  color: inherit !important;
+}
+
 .consultation-pill-highlight:hover {
   background: rgb(230 57 70 / 0.14);
   border-color: rgb(230 57 70 / 0.5);

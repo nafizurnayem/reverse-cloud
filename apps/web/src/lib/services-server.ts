@@ -11,6 +11,7 @@ export interface ServiceGroupNavItem {
   id: string;
   slug: string;
   name: string;
+  category: "software" | "hardware";
   sort_order: number;
   services: Array<{ slug: string; name: string; icon: string | null }>;
 }
@@ -20,12 +21,27 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
   if (!getPublicSupabaseEnv()) return [];
   try {
     const supabase = await createClient();
-    const { data: groups, error: ge } = await supabase
+    let groups: Array<{ id: string; slug: string; name_en: string; name_bn?: string | null; sort_order: number; category?: string | null }> | null = null;
+
+    const resWithCat = await supabase
       .from("service_groups")
-      .select("id, slug, name_en, name_bn, sort_order")
+      .select("id, slug, name_en, name_bn, sort_order, category")
       .eq("is_active", true)
       .order("sort_order");
-    if (ge || !groups?.length) return [];
+
+    if (resWithCat.error) {
+      // Fallback if column 'category' has not been added yet
+      const resFallback = await supabase
+        .from("service_groups")
+        .select("id, slug, name_en, name_bn, sort_order")
+        .eq("is_active", true)
+        .order("sort_order");
+      groups = resFallback.data;
+    } else {
+      groups = resWithCat.data;
+    }
+
+    if (!groups?.length) return [];
 
     const { data: members, error: me } = await supabase
       .from("service_group_members")
@@ -36,6 +52,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
         id: g.id,
         slug: g.slug,
         name: (isBn ? (g as { name_bn?: string | null }).name_bn : null) || g.name_en,
+        category: (g.category === "hardware" ? "hardware" : "software") as "software" | "hardware",
         sort_order: g.sort_order,
         services: [],
       }));
@@ -67,6 +84,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
         id: g.id,
         slug: g.slug,
         name: (isBn ? (g as { name_bn?: string | null }).name_bn : null) || g.name_en,
+        category: (g.category === "hardware" ? "hardware" : "software") as "software" | "hardware",
         sort_order: g.sort_order,
         services: svcMembers,
       };
@@ -79,6 +97,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
 interface DbServiceRow {
   id: string;
   slug: string;
+  category?: string | null;
   name_en: string;
   name_bn: string | null;
   summary_en: string | null;
@@ -104,20 +123,35 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
   if (getPublicSupabaseEnv()) {
     try {
       const supabase = await createClient();
-      const { data, error } = await supabase
+      let data: DbServiceRow[] | null = null;
+
+      const resWithCat = await supabase
         .from("services")
-        .select("id,slug,name_en,name_bn,summary_en,summary_bn,body_en,body_bn,icon,pricing_model,starting_from_usd,sort_order")
+        .select("id,slug,category,name_en,name_bn,summary_en,summary_bn,body_en,body_bn,icon,pricing_model,starting_from_usd,sort_order")
         .eq("is_published", true)
         .is("archived_at", null)
         .order("sort_order");
 
-      if (!error && data?.length) {
-        return (data as DbServiceRow[]).map((row) => {
+      if (resWithCat.error) {
+        const resFallback = await supabase
+          .from("services")
+          .select("id,slug,name_en,name_bn,summary_en,summary_bn,body_en,body_bn,icon,pricing_model,starting_from_usd,sort_order")
+          .eq("is_published", true)
+          .is("archived_at", null)
+          .order("sort_order");
+        data = (resFallback.data as DbServiceRow[]) ?? null;
+      } else {
+        data = (resWithCat.data as DbServiceRow[]) ?? null;
+      }
+
+      if (data?.length) {
+        return data.map((row) => {
           const fallback = SERVICES_CATALOG.find((item) => item.slug === row.slug);
           return {
             ...fallback,
             id: row.id,
             slug: row.slug,
+            category: (row.category === "hardware" ? "hardware" : "software") as "software" | "hardware",
             name_en: row.name_en,
             name_bn: row.name_bn || fallback?.name_bn || row.name_en,
             summary_en: row.summary_en || fallback?.summary_en || "",

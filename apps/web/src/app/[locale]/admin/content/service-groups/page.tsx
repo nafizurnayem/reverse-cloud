@@ -11,6 +11,7 @@ import {
   EditorPanel,
   Field,
   FormActions,
+  SelectField,
 } from "@/components/admin-content";
 import { ServiceIcon } from "@/components/service-icon";
 import {
@@ -46,20 +47,52 @@ export default async function ServiceGroupsPage({
   const isBn = locale === "bn";
 
   // Load all service groups
-  const { data: groups, error: ge } = await supabase
+  let groups: Array<{ id: string; slug: string; name_en: string; name_bn?: string | null; sort_order: number; is_active: boolean; category?: string | null; created_at?: string }> | null = null;
+  const groupsWithCat = await supabase
     .from("service_groups")
-    .select("id, slug, name_en, name_bn, sort_order, is_active, created_at")
+    .select("id, slug, name_en, name_bn, sort_order, is_active, category, created_at")
     .order("sort_order")
     .order("name_en");
 
+  let ge = false;
+  let missingCategoryColumn = false;
+  if (groupsWithCat.error) {
+    if (groupsWithCat.error.message?.includes("category") || groupsWithCat.error.code === "PGRST204" || groupsWithCat.error.code === "42703") {
+      missingCategoryColumn = true;
+    }
+    const groupsFallback = await supabase
+      .from("service_groups")
+      .select("id, slug, name_en, name_bn, sort_order, is_active, created_at")
+      .order("sort_order")
+      .order("name_en");
+    groups = groupsFallback.data;
+    ge = Boolean(groupsFallback.error);
+  } else {
+    groups = groupsWithCat.data;
+  }
+
   // Load all published services (for member assignment)
-  const { data: allServices } = await supabase
+  let allServices: Array<{ id: string; slug: string; name_en: string; name_bn?: string | null; icon: string | null; category?: string | null }> | null = null;
+  const servicesWithCat = await supabase
     .from("services")
-    .select("id, slug, name_en, name_bn, icon")
+    .select("id, slug, name_en, name_bn, icon, category")
     .eq("is_published", true)
     .is("archived_at", null)
     .order("sort_order")
     .order("name_en");
+
+  if (servicesWithCat.error) {
+    const servicesFallback = await supabase
+      .from("services")
+      .select("id, slug, name_en, name_bn, icon")
+      .eq("is_published", true)
+      .is("archived_at", null)
+      .order("sort_order")
+      .order("name_en");
+    allServices = servicesFallback.data;
+  } else {
+    allServices = servicesWithCat.data;
+  }
 
   // Load existing group members
   const { data: allMembers } = await supabase
@@ -104,6 +137,17 @@ export default async function ServiceGroupsPage({
         </div>
       ) : null}
 
+      {missingCategoryColumn && !ge ? (
+        <div style={{ background: "#fef2f2", border: "1px solid #f87171", borderRadius: "0.75rem", padding: "1rem 1.25rem", marginBottom: "1.5rem", color: "#991b1b" }}>
+          <strong>{isBn ? "ডাটাবেস মাইগ্রেশন প্রয়োজন:" : "Database migration required:"}</strong>
+          <p style={{ marginTop: "0.25rem", fontSize: "0.875rem" }}>
+            {isBn
+              ? "সফটওয়্যার ও হার্ডওয়্যার ক্যাটাগরি সক্রিয় করতে অনুগ্রহ করে Supabase SQL Editor-এ 'supabase/migrations/0038_service_categories.sql' ফাইলের কোড চালান।"
+              : "To save Software vs Hardware categories, please run 'supabase/migrations/0038_service_categories.sql' in your Supabase SQL Editor."}
+          </p>
+        </div>
+      ) : null}
+
       {/* ── Create / Edit Group Form ── */}
       <EditorPanel
         title={selectedGroup ? t("editItem") : (isBn ? "নতুন গ্রুপ তৈরি করুন" : "Create a new group")}
@@ -129,6 +173,14 @@ export default async function ServiceGroupsPage({
             defaultValue={selectedGroup?.slug}
             placeholder="app-development"
           />
+          <SelectField
+            label={isBn ? "ক্যাটাগরি" : "Category"}
+            name="category"
+            defaultValue={selectedGroup?.category ?? "software"}
+          >
+            <option value="software">{isBn ? "সফটওয়্যার" : "Software"}</option>
+            <option value="hardware">{isBn ? "হার্ডওয়্যার" : "Hardware"}</option>
+          </SelectField>
           <Field
             label={isBn ? "সর্ট অর্ডার" : "Sort order"}
             name="sort_order"
@@ -210,10 +262,25 @@ export default async function ServiceGroupsPage({
                       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary overflow-hidden">
                         <ServiceIcon icon={svc.icon} className="h-4 w-4" imgClassName="h-full w-full object-contain" />
                       </span>
-                      <div className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-foreground">
-                          {svc.name_en}
-                        </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="block truncate text-xs font-semibold text-foreground">
+                            {svc.name_en}
+                          </span>
+                          <span style={{
+                            display: "inline-block",
+                            padding: "0.1rem 0.4rem",
+                            borderRadius: "999px",
+                            fontSize: "0.68rem",
+                            fontWeight: 700,
+                            textTransform: "uppercase",
+                            background: svc.category === "hardware" ? "rgba(245, 158, 11, 0.12)" : "rgba(59, 130, 246, 0.12)",
+                            color: svc.category === "hardware" ? "#d97706" : "#2563eb",
+                            border: `1px solid ${svc.category === "hardware" ? "rgba(245, 158, 11, 0.3)" : "rgba(59, 130, 246, 0.3)"}`,
+                          }}>
+                            {svc.category === "hardware" ? (isBn ? "হার্ডওয়্যার" : "Hardware") : (isBn ? "সফটওয়্যার" : "Software")}
+                          </span>
+                        </div>
                         {svc.name_bn && (
                           <span className="block truncate text-[10px] text-muted-foreground">{svc.name_bn}</span>
                         )}
@@ -259,6 +326,7 @@ export default async function ServiceGroupsPage({
               <thead>
                 <tr>
                   <th>{isBn ? "নাম" : "Name"}</th>
+                  <th>{isBn ? "ক্যাটাগরি" : "Category"}</th>
                   <th>{isBn ? "সার্ভিস" : "Services"}</th>
                   <th>{isBn ? "অবস্থা" : "Status"}</th>
                   <th>{t("actions")}</th>
@@ -279,6 +347,21 @@ export default async function ServiceGroupsPage({
                           {group.name_bn && <small className="block text-muted-foreground">{group.name_bn}</small>}
                           <small className="text-muted-foreground">{group.slug}</small>
                         </div>
+                      </td>
+                      <td>
+                        <span style={{
+                          display: "inline-block",
+                          padding: "0.15rem 0.5rem",
+                          borderRadius: "999px",
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          textTransform: "uppercase",
+                          background: group.category === "hardware" ? "rgba(245, 158, 11, 0.12)" : "rgba(59, 130, 246, 0.12)",
+                          color: group.category === "hardware" ? "#d97706" : "#2563eb",
+                          border: `1px solid ${group.category === "hardware" ? "rgba(245, 158, 11, 0.3)" : "rgba(59, 130, 246, 0.3)"}`,
+                        }}>
+                          {group.category === "hardware" ? (isBn ? "হার্ডওয়্যার" : "Hardware") : (isBn ? "সফটওয়্যার" : "Software")}
+                        </span>
                       </td>
                       <td>
                         <div className="flex flex-wrap gap-1">

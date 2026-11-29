@@ -93,8 +93,11 @@ export async function saveService(formData: FormData) {
     icon = publicUrl;
   }
 
+  const category = text(formData, "category") === "hardware" ? "hardware" : "software";
+
   const payload = {
     slug,
+    category,
     name_en: nameEn,
     name_bn: optionalText(formData, "name_bn"),
     summary_en: summaryEn,
@@ -107,9 +110,19 @@ export async function saveService(formData: FormData) {
     sort_order: integer(formData, "sort_order"),
     is_published: isPublished,
   };
-  const result = id && validId(id)
+  let result = id && validId(id)
     ? await supabase.from("services").update(payload).eq("id", id)
     : await supabase.from("services").insert(payload);
+  if (result.error && (result.error.message?.includes("category") || result.error.code === "PGRST204" || result.error.code === "42703")) {
+    if (category === "hardware") {
+      actionError(access, "services", "categoryColumnMissing");
+    }
+    const fallbackPayload = { ...payload };
+    delete (fallbackPayload as { category?: string }).category;
+    result = id && validId(id)
+      ? await supabase.from("services").update(fallbackPayload).eq("id", id)
+      : await supabase.from("services").insert(fallbackPayload);
+  }
   if (result.error) actionError(access, "services", contentErrorKey(result.error));
   actionSuccess(locale, access, "services", slug);
 }
@@ -341,16 +354,28 @@ export async function saveServiceGroup(formData: FormData) {
   if (!nameEn) actionError(access, "service-groups", "invalidInput");
   const slug = normalizeSlug(text(formData, "slug") || nameEn);
   if (!slug) actionError(access, "service-groups", "invalidInput");
+  const category = text(formData, "category") === "hardware" ? "hardware" : "software";
   const payload = {
     slug,
+    category,
     name_en: nameEn,
     name_bn: optionalText(formData, "name_bn"),
     sort_order: integer(formData, "sort_order"),
     is_active: checkbox(formData, "is_active"),
   };
-  const result = id && validId(id)
+  let result = id && validId(id)
     ? await supabase.from("service_groups").update(payload).eq("id", id)
     : await supabase.from("service_groups").insert(payload);
+  if (result.error && (result.error.message?.includes("category") || result.error.code === "PGRST204" || result.error.code === "42703")) {
+    if (category === "hardware") {
+      actionError(access, "service-groups", "categoryColumnMissing");
+    }
+    const fallbackPayload = { ...payload };
+    delete (fallbackPayload as { category?: string }).category;
+    result = id && validId(id)
+      ? await supabase.from("service_groups").update(fallbackPayload).eq("id", id)
+      : await supabase.from("service_groups").insert(fallbackPayload);
+  }
   if (result.error) actionError(access, "service-groups", contentErrorKey(result.error));
   revalidateServiceGroups();
   actionSuccess(locale, access, "service-groups");
