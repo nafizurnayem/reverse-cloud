@@ -3302,6 +3302,22 @@ details.content-editor-collapsible[open] .content-editor-summary {
   );
 }
 
+/* When the floating nav is over a dark/red section (data-dark on header),
+   ensure the transparent user menu trigger remains clearly readable. */
+[data-dark] #user-menu-trigger {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.35);
+}
+
+[data-dark] #user-menu-trigger:hover {
+  background: rgb(255 255 255 / 0.15);
+  border-color: rgb(255 255 255 / 0.6);
+}
+
+[data-dark] #user-menu-trigger svg {
+  color: rgb(255 255 255 / 0.75);
+}
+
 .consultation-pill-highlight:hover {
   background: rgb(230 57 70 / 0.14);
   border-color: rgb(230 57 70 / 0.5);
