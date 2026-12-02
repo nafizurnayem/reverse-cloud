@@ -71,6 +71,17 @@ export default async function ServiceGroupsPage({
     groups = groupsWithCat.data;
   }
 
+  const recommendedSoftwareGroups = [
+    { slug: "product-engineering", name_en: "Product Engineering", name_bn: "প্রোডাক্ট ইঞ্জিনিয়ারিং", sort_order: 0 },
+    { slug: "ai-data-systems", name_en: "AI & Data Systems", name_bn: "এআই ও ডেটা সিস্টেমস", sort_order: 1 },
+    { slug: "product-design", name_en: "Product Design", name_bn: "প্রোডাক্ট ডিজাইন", sort_order: 2 },
+    { slug: "growth-marketing", name_en: "Growth & Marketing", name_bn: "গ্রোথ ও মার্কেটিং", sort_order: 3 },
+  ];
+  groups = [...(groups ?? []).filter((group) => group.category === "hardware"), ...recommendedSoftwareGroups.map((recommended) => {
+    const existing = (groups ?? []).find((group) => group.slug === recommended.slug);
+    return existing ? { ...existing, ...recommended } : { ...recommended, id: "", is_active: true, category: "software" };
+  })];
+
   // Load all published services (for member assignment)
   let allServices: Array<{ id: string; slug: string; name_en: string; name_bn?: string | null; icon: string | null; category?: string | null }> | null = null;
   const servicesWithCat = await supabase
@@ -155,7 +166,7 @@ export default async function ServiceGroupsPage({
       >
         <form action={saveServiceGroup} className="content-form">
           <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="id" value={selectedGroup?.id ?? ""} />
+          <input type="hidden" name="id" value={selectedGroup?.id || ""} />
           <Field
             label={isBn ? "ইংরেজি নাম" : "English name"}
             name="name_en"
@@ -232,9 +243,8 @@ export default async function ServiceGroupsPage({
             {(() => {
               const currentMembers = memberMap.get(managingGroup.id) ?? [];
               const currentMemberIds = new Set(currentMembers.map((m) => m.service_id));
-              // Show: services assigned to THIS group, or unassigned
               const eligible = (allServices ?? []).filter(
-                (s) => currentMemberIds.has(s.id) || !assignedServiceIds.has(s.id)
+                (s) => s.category === managingGroup.category && (currentMemberIds.has(s.id) || !assignedServiceIds.has(s.id))
               );
 
               if (!eligible.length) {
@@ -397,13 +407,13 @@ export default async function ServiceGroupsPage({
                       </td>
                       <td>
                         <div className="content-row-actions">
-                          <Link href={`/admin/content/service-groups?edit=${group.id}`}>
+                          {group.id ? <Link href={`/admin/content/service-groups?edit=${group.id}`}>
                             {t("edit")}
-                          </Link>
-                          <Link href={`/admin/content/service-groups?manage=${group.id}`} className="font-medium text-primary">
+                          </Link> : <span>{t("edit")}</span>}
+                          {group.id ? <Link href={`/admin/content/service-groups?manage=${group.id}`} className="font-medium text-primary">
                             {isBn ? "সার্ভিস যোগ করুন" : "Manage Services"}
-                          </Link>
-                          <form action={setServiceGroupActive}>
+                          </Link> : <span>Assigned by migration</span>}
+                          {group.id ? <><form action={setServiceGroupActive}>
                             <input type="hidden" name="locale" value={locale} />
                             <input type="hidden" name="id" value={group.id} />
                             <input type="hidden" name="active" value={group.is_active ? "false" : "true"} />
@@ -411,13 +421,14 @@ export default async function ServiceGroupsPage({
                               {group.is_active ? (isBn ? "নিষ্ক্রিয় করুন" : "Deactivate") : (isBn ? "সক্রিয় করুন" : "Activate")}
                             </button>
                           </form>
-                          <form action={deleteServiceGroup}>
+                          </> : null}
+                          {group.id ? <form action={deleteServiceGroup}>
                             <input type="hidden" name="locale" value={locale} />
                             <input type="hidden" name="id" value={group.id} />
                             <button type="submit" style={{ color: "var(--destructive, #ef4444)" }}>
                               {t("delete")}
                             </button>
-                          </form>
+                          </form> : null}
                         </div>
                       </td>
                     </tr>

@@ -45,7 +45,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
 
     const { data: members, error: me } = await supabase
       .from("service_group_members")
-      .select("group_id, sort_order, services(slug, name_en, name_bn, icon)")
+      .select("group_id, sort_order, services(slug, name_en, name_bn, icon, category, is_published, archived_at)")
       .order("sort_order");
     if (me) {
       return groups.map((g) => ({
@@ -58,7 +58,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
       }));
     }
 
-    type SvcItem = { slug: string; name_en: string; name_bn: string | null; icon: string | null };
+    type SvcItem = { slug: string; name_en: string; name_bn: string | null; icon: string | null; category?: string | null; is_published?: boolean; archived_at?: string | null };
     type MemberRow = {
       group_id: string;
       sort_order: number;
@@ -68,7 +68,11 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
 
     return groups.map((g) => {
       const svcMembers = memberRows
-        .filter((m) => m.group_id === g.id && m.services)
+        .filter((m) => {
+          if (m.group_id !== g.id || !m.services) return false;
+          const service = Array.isArray(m.services) ? m.services[0] : m.services;
+          return Boolean(service && service.is_published !== false && !service.archived_at && (service.category ?? "software") === (g.category === "hardware" ? "hardware" : "software"));
+        })
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((m) => {
           const s = Array.isArray(m.services) ? m.services[0] : m.services;
@@ -144,7 +148,7 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
         data = (resWithCat.data as DbServiceRow[]) ?? null;
       }
 
-      if (data?.length) {
+      if (data) {
         return data.map((row) => {
           const fallback = SERVICES_CATALOG.find((item) => item.slug === row.slug);
           return {
@@ -173,8 +177,9 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
         });
       }
     } catch {
-      // Supabase unavailable; use the built-in catalog.
+      // A configured site must not silently publish stale catalog entries.
     }
+    return [];
   }
 
   return SERVICES_CATALOG;
@@ -197,6 +202,7 @@ export async function getServiceBySlug(slug: string): Promise<ServiceDetailItem 
         .is("archived_at", null)
         .maybeSingle();
 
+      if (error || !data) return null;
       if (!error && data) {
         dbService = data as DbServiceRow;
 
@@ -213,7 +219,7 @@ export async function getServiceBySlug(slug: string): Promise<ServiceDetailItem 
         }
       }
     } catch {
-      // Supabase unavailable or table empty; fall through to catalog fallback
+      return null;
     }
   }
 

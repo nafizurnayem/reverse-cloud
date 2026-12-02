@@ -401,7 +401,15 @@ export async function updateServiceGroupMembers(formData: FormData) {
   const { supabase, access } = await requirePermission(locale, "content.manage");
   const groupId = text(formData, "group_id");
   if (!validId(groupId)) actionError(access, "service-groups", "invalidInput");
-  const serviceIds = stringValues(formData, "service_ids");
+  const serviceIds = [...new Set(stringValues(formData, "service_ids"))];
+  if (serviceIds.some((id) => !validId(id))) actionError(access, "service-groups", "invalidInput");
+  const [{ data: group }, { data: services }] = await Promise.all([
+    supabase.from("service_groups").select("category").eq("id", groupId).single(),
+    serviceIds.length ? supabase.from("services").select("id, category").in("id", serviceIds).eq("is_published", true).is("archived_at", null) : Promise.resolve({ data: [] }),
+  ]);
+  if (!group || (services ?? []).length !== serviceIds.length || services?.some((service) => (service.category ?? "software") !== (group.category ?? "software"))) {
+    actionError(access, "service-groups", "invalidInput");
+  }
 
   // Delete existing members for this group only
   const delResult = await supabase

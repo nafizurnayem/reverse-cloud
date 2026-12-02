@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reverse Cloud — Services</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas-light': '#F8FAFC',
+        'divider': '#E5E7EB',
+        'forest-green': '#1B3B32',
+        'deep-emerald': '#132A24',
+        'emerald': '#10B981',
+        'emerald-dark': '#006C49',
+        'mint': '#D1FAE5',
+        'mint-gray': '#EEF3F1',
+        'coral-orange': '#F9572B',
+        'crimson': '#B00035',
+        'crimson-dark': '#8F002B',
+        'pure-white': '#FFFFFF',
+        'soft-off-white': '#F3F4F6',
+        'dark-slate': '#0F172A',
+        'slate-muted': '#64748B',
+        'slate-subtle': '#94A3B8',
+        'dark-card': '#1E293B',
+        'dark-border': '#334155',
+        'sage-green': '#465C4B',
+        'sage-tint': '#E8EDE9',
+        'sage-badge': '#84CC16',
+        'off-white': '#F8F9FA',
+        'charcoal-dark': '#141816',
+        'charcoal-border': '#272C29',
+        'ink-primary': '#18181B',
+        'ink-muted': '#52525B',
+        'ink-light-gray': '#D4D4D8',
+        'terracotta': '#E05A47',
+        'coral-pill-bg': '#FEE2E2',
+        'coral-pill-text': '#B91C1C',
+        'purple-slate': '#1E1B2E',
+        'light-primary': '#1B3B32',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#006C49',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#F3F4F6',
+        'light-on-surface-variant': '#444749',
+        'light-outline': '#E5E7EB',
+        'dark-primary': '#10B981',
+        'dark-on-primary': '#002113',
+        'dark-surface': '#0F172A',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#1E293B',
+        'dark-on-surface-variant': '#C4C7C9',
+        'dark-outline': '#334155',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-hairline': '1px',
+        'gutter-tight': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-2xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.92px', fontWeight: '700' }],
+        'display-2xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'display-xl': ['48px', { lineHeight: '54px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'display-xl-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.78px', fontWeight: '700' }],
+        'headline-xl': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.66px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.16px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'hover-scale': '220ms',
+        'overlay-reveal': '180ms',
+        'tab-switch': '120ms',
+      },
+      transitionDelay: {
+        'hover-scale': '0ms',
+        'overlay-reveal': '0ms',
+        'tab-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-scale': 'cubic-bezier(0.2, 0, 0, 1)',
+        'overlay-reveal': 'ease-out',
+        'tab-switch': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    ::selection {
+      background-color: #B00035;
+      color: #FFFFFF;
+    }
+    ::-moz-selection {
+      background-color: #B00035;
+      color: #FFFFFF;
+    }
+    :focus-visible {
+      outline: 2px solid #B00035;
+      outline-offset: 2px;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+<link rel="stylesheet" href="/services-hover.css"></head>
+<body class="bg-pure-white text-ink-primary antialiased selection:bg-crimson selection:text-pure-white">
+
+  <!-- Sticky Top Navigation Bar with Services Hover Mega-Menu -->
+  <header id="rc-header" class="sticky top-0 z-40 w-full bg-pure-white border-b border-divider">
+    <div class="w-full px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-xl min-w-0">
+        <a href="#top" class="flex items-center gap-gutter-sm shrink-0 rounded-sm">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-DEFAULT bg-sage-green text-pure-white font-headline text-label-lg">R</span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-ink-primary">Reverse Cloud</span>
+        </a>
+        <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-gutter-lg">
+          <a href="/" data-design-text-token="body-md" class="font-body text-body-md text-ink-muted hover:text-crimson transition-colors">Home</a>
+          <button id="rc-services-trigger" type="button" aria-expanded="false" aria-controls="rc-services-megamenu" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson border-b-2 border-crimson py-5 cursor-pointer">
+            <span data-design-text-token="label-lg">Services</span>
+            <span id="rc-services-chevron" class="material-symbols-outlined text-body-md transition-transform duration-overlay-reveal" aria-hidden="true">expand_more</span>
+          </button>
+          <a href="/portfolio" data-design-text-token="body-md" class="font-body text-body-md text-ink-muted hover:text-crimson transition-colors">Portfolio</a>
+          <a href="/pricing" data-design-text-token="body-md" class="font-body text-body-md text-ink-muted hover:text-crimson transition-colors">Pricing</a>
+          <a href="/blog" data-design-text-token="body-md" class="font-body text-body-md text-ink-muted hover:text-crimson transition-colors">Blog</a>
+          <a href="/about" data-design-text-token="body-md" class="font-body text-body-md text-ink-muted hover:text-crimson transition-colors">About</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <a href="/schedule" class="inline-flex items-center gap-1.5 rounded-full bg-crimson px-gutter-md py-1.5 text-pure-white font-label text-label-md hover:bg-crimson-dark transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-md">Book a Consultation</span>
+        </a>
+        <a href="/contact" data-design-text-token="body-md" class="hidden sm:inline-block font-body text-body-md text-ink-muted hover:text-crimson transition-colors">Contact</a>
+        <div class="hidden md:inline-flex items-center rounded-DEFAULT border border-divider overflow-hidden">
+          <button type="button" class="bg-crimson text-pure-white px-gutter-sm py-1.5 font-label text-label-md">English</button>
+          <button type="button" class="bg-pure-white text-ink-primary px-gutter-sm py-1.5 font-label text-label-md hover:bg-off-white hover:text-crimson transition-colors">বাংলা</button>
+        </div>
+        <button type="button" class="hidden sm:inline-flex items-center gap-gutter-sm rounded-full border border-divider bg-pure-white pl-1.5 pr-gutter-sm py-1 hover:bg-off-white transition-colors">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmewhRFS0BC0Gx3dFa_ZqMGyiq8c40AhX4FTytK-xxo4IBsOe9mor92QmIpUfwkRbFgjdEGjODs-EwFrss9Mn4IlySa4Rit-HErCjyfQ5PfRJxeZjSql7-3vJTP2FvkxBhV476dHSL3s9fva33hMY0U46wiPMn0glPRNziX_1rm6Nh0URUsXRbaVSX4b4ktwM6jezW_jdh81cjdXNqYGuP4iIyfCXp_dKnbyhpctqxJxED-5LHJ9S--wvJ" alt="Miraj Hossain" class="h-6 w-6 rounded-full object-cover">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-ink-primary">Miraj Hossain</span>
+          <span class="material-symbols-outlined text-body-md text-ink-muted" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full-Width Services Taskbar Hover Mega-Menu (8 Dark-Inverting Service Cards) -->
+    <div id="rc-services-megamenu" role="region" aria-label="Reverse Cloud Services Menu" class="absolute left-0 right-0 top-full bg-pure-white border-t-2 border-t-crimson border-b border-divider shadow-2xl opacity-0 -translate-y-2 pointer-events-none transition-all duration-overlay-reveal ease-overlay-reveal">
+      <div class="w-full px-gutter-lg lg:px-16 py-gutter-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <a href="#saas-development" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">SaaS Development</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#software-solution" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-charcoal-dark bg-charcoal-dark px-gutter-md py-gutter-md text-pure-white transition-colors duration-overlay-reveal">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Software Solution</span>
+            <span class="material-symbols-outlined text-body-md shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#database-management" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">System &amp; Database</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#ui-ux-design" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">UI/UX Design</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#custom-ai-chatbot" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Custom AI Chatbot</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#ai-ml-training" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">AI/ML Fine-Tuning</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#hardware-software" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Hardware-Software</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+
+          <a href="#marketing-seo" class="rc-megamenu-card group flex items-center justify-between gap-gutter-sm border border-divider bg-pure-white px-gutter-md py-gutter-md text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:border-charcoal-dark hover:text-pure-white">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Marketing &amp; SEO</span>
+            <span class="material-symbols-outlined text-body-md text-crimson group-hover:text-pure-white shrink-0 transition-transform duration-hover-scale group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">north_east</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="min-h-[1024px] w-full bg-pure-white" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Editorial Hero -->
+    <section class="w-full bg-pure-white px-gutter-lg lg:px-16 pt-16 pb-14">
+      <div class="max-w-4xl">
+        <div class="h-1 w-12 bg-crimson mb-gutter-md" aria-hidden="true"></div>
+        <h1 data-design-text-token="display-2xl" class="font-display text-display-2xl-mobile md:text-display-2xl text-ink-primary text-balance mb-gutter-lg">
+          Services Built for Clarity &amp; Scale.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted max-w-[640px] text-pretty">
+          We build robust full-stack SaaS platforms, deploy autonomous AI agents, manage mission-critical databases, and bridge custom hardware to the cloud.
+        </p>
+      </div>
+    </section>
+
+    <!-- Full-Width Horizontal Technology Stack Strip -->
+    <section aria-label="Technology stacks" class="w-full border-y border-divider bg-pure-white">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-y sm:divide-y-0 divide-x divide-divider">
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">Python</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">TypeScript</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">Next.js</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">FastAPI</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">PostgreSQL</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">OpenAI</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">Docker</span>
+        </div>
+        <div class="flex items-center justify-center h-20 px-gutter-md text-ink-muted hover:text-ink-primary transition-colors">
+          <span data-design-text-token="title-md" class="font-headline text-title-md tracking-tight">AWS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Service Bento Showcase (Goji Labs Services Layout in Reverse Cloud Sage/Charcoal/Terracotta) -->
+    <section aria-label="Featured service outcomes" class="w-full border-b border-divider bg-off-white">
+      <div class="grid grid-cols-1 lg:grid-cols-[38fr_62fr] divide-y lg:divide-y-0 lg:divide-x divide-divider">
+        <!-- Left: White Mobile Scorecard + Terracotta Bar -->
+        <div class="flex flex-col justify-between bg-off-white">
+          <div class="flex-1 flex items-center justify-center p-gutter-xl">
+            <div class="w-full max-w-[290px] rounded-xl bg-pure-white border border-divider p-gutter-md shadow-lg">
+              <div class="flex items-center justify-between mb-gutter-md">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-ink-primary">System Health</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-sage-green bg-sage-tint px-2 py-0.5 rounded-full">Reliable systems</span>
+              </div>
+              <div class="flex items-center gap-gutter-md rounded-md bg-off-white border border-divider p-gutter-sm mb-gutter-sm">
+                <div class="relative h-14 w-14 shrink-0 flex items-center justify-center">
+                  <svg class="h-14 w-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+                    <circle cx="28" cy="28" r="22" stroke="#E5E7EB" stroke-width="5" fill="none"></circle>
+                    <circle cx="28" cy="28" r="22" stroke="#465C4B" stroke-width="5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="10" fill="none"></circle>
+                  </svg>
+                  <span data-design-text-token="label-md" class="absolute font-headline text-label-md text-sage-green tabular-nums">—</span>
+                </div>
+                <div class="min-w-0">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-muted">Core Web Vitals</p>
+                  <p data-design-text-token="title-md" class="font-headline text-title-md text-ink-primary tabular-nums">Query health</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="rounded-sm bg-off-white border border-divider p-gutter-sm">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-muted">AI Deflection</p>
+                  <p data-design-text-token="label-lg" class="font-headline text-label-lg text-sage-green tabular-nums">—</p>
+                </div>
+                <div class="rounded-sm bg-off-white border border-divider p-gutter-sm">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-muted">IoT Nodes</p>
+                  <p data-design-text-token="label-lg" class="font-headline text-label-lg text-ink-primary tabular-nums">—</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-terracotta px-gutter-lg py-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white">Full-Stack &amp; AI Engineering</h2>
+          </div>
+        </div>
+
+        <!-- Right: Sage-Green & Charcoal Split Showcase -->
+        <div class="flex flex-col justify-between bg-sage-green overflow-hidden">
+          <div class="px-gutter-xl pt-gutter-xl pb-gutter-md text-center">
+            <h2 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-pure-white text-balance">
+              8 Specialized Engineering Services
+            </h2>
+          </div>
+          <div class="relative flex-1 min-h-[260px] flex items-end justify-center px-gutter-xl pt-gutter-md">
+            <div class="w-full max-w-xl rounded-t-lg bg-pure-white border border-divider p-gutter-lg shadow-2xl">
+              <div class="flex items-center justify-between border-b border-divider pb-gutter-sm mb-gutter-md">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-muted">reverse-cloud.dev/services</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-sage-tint px-2.5 py-0.5 font-label text-label-sm text-sage-green">Fixed Scope &amp; Dedicated</span>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="rounded-sm bg-off-white border border-divider p-gutter-sm">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-muted">SaaS Platforms</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-primary tabular-nums">Multi-Tenant</p>
+                </div>
+                <div class="rounded-sm bg-off-white border border-divider p-gutter-sm">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-muted">AI &amp; LLM Ops</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-sage-green tabular-nums">RAG + Agents</p>
+                </div>
+                <div class="rounded-sm bg-off-white border border-divider p-gutter-sm">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-ink-muted">Data &amp; IoT</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-ink-primary tabular-nums">Oracle + MQTT</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Category Filter Bar -->
+    <section aria-label="Service category filter" class="w-full border-b border-divider bg-pure-white px-gutter-lg lg:px-16 py-gutter-md">
+      <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Service categories">
+        <button type="button" role="tab" aria-selected="true" data-filter="all" class="rc-filter rounded-sm bg-crimson px-gutter-md py-gutter-sm font-label text-label-md text-pure-white transition-colors">
+          All Services (8)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="saas" class="rc-filter rounded-sm px-gutter-md py-gutter-sm font-label text-label-md text-ink-primary hover:bg-off-white hover:text-crimson transition-colors">
+          SaaS &amp; Software
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="ai" class="rc-filter rounded-sm px-gutter-md py-gutter-sm font-label text-label-md text-ink-primary hover:bg-off-white hover:text-crimson transition-colors">
+          AI &amp; Data Systems
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="hardware" class="rc-filter rounded-sm px-gutter-md py-gutter-sm font-label text-label-md text-ink-primary hover:bg-off-white hover:text-crimson transition-colors">
+          Hardware &amp; UI/UX
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="growth" class="rc-filter rounded-sm px-gutter-md py-gutter-sm font-label text-label-md text-ink-primary hover:bg-off-white hover:text-crimson transition-colors">
+          Growth &amp; SEO
+        </button>
+      </div>
+    </section>
+
+    <!-- Signature 2-Column Editorial List (All 8 Services) -->
+    <section aria-label="Reverse Cloud 8 core services" class="w-full divide-y divide-divider border-b border-divider">
+
+      <!-- 1. SaaS Development -->
+      <article id="saas-development" data-category="saas" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">SaaS Development</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            We build SaaS products from the first working version through launch and growth. That includes account access, billing, dashboards, and the systems behind them.
+          </p>
+          <a href="#saas-development" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 2. Software Solutions (Rendered in active inverted #141816 dark hover state) -->
+      <article id="software-solution" data-category="saas" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-charcoal-dark text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-pure-white text-balance">Software Solutions</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-light-gray">
+            Custom web and desktop software for the way your team works. We turn manual processes, disconnected tools, and complex workflows into applications people can rely on.
+          </p>
+          <a href="#software-solution" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-pure-white hover:underline">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 3. Systems & Database Management -->
+      <article id="database-management" data-category="ai" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">Systems &amp; Database Management</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            We design and maintain the systems that keep your business running: databases, backups, monitoring, performance tuning, and migrations.
+          </p>
+          <a href="#database-management" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 4. UI/UX Design -->
+      <article id="ui-ux-design" data-category="hardware" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">UI/UX Design</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            Clear interfaces built around real tasks. We research how people use your product, design the key journeys, and create a consistent system your team can build from.
+          </p>
+          <a href="#ui-ux-design" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 5. Custom AI Chatbots -->
+      <article id="custom-ai-chatbot" data-category="ai" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">Custom AI Chatbots</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            AI assistants connected to your documents, tools, and business processes. They can answer questions, handle routine requests, and pass complex cases to your team.
+          </p>
+          <a href="#custom-ai-chatbot" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 6. AI Model Training & Integration -->
+      <article id="ai-ml-training" data-category="ai" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">AI Model Training &amp; Integration</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            We adapt and integrate AI models for specific business needs, from retrieval over private knowledge to fine-tuning and production APIs.
+          </p>
+          <a href="#ai-ml-training" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 7. Hardware & Software Integration -->
+      <article id="hardware-software" data-category="hardware" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">Hardware &amp; Software Integration</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            We connect devices to the software your team uses, with data collection, control interfaces, and dashboards for monitoring what happens in the field.
+          </p>
+          <a href="#hardware-software" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 8. Marketing & SEO -->
+      <article id="marketing-seo" data-category="growth" class="rc-service-row group grid grid-cols-1 lg:grid-cols-[40fr_60fr] gap-gutter-lg px-gutter-lg lg:px-16 py-12 bg-pure-white text-ink-primary transition-colors duration-overlay-reveal hover:bg-charcoal-dark hover:text-pure-white cursor-pointer">
+        <div>
+          <h2 data-design-text-token="headline-xl" class="font-headline text-headline-lg md:text-headline-xl text-balance">Marketing &amp; SEO</h2>
+        </div>
+        <div class="flex flex-col justify-between gap-gutter-md max-w-2xl">
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-ink-muted group-hover:text-ink-light-gray transition-colors">
+            We improve how people find and use your site through technical SEO, faster pages, clearer landing pages, and campaigns measured against real enquiries.
+          </p>
+          <a href="#marketing-seo" data-design-text-token="label-lg" class="inline-flex items-center gap-1 font-label text-label-lg text-crimson group-hover:text-pure-white transition-colors">
+            Learn more <span aria-hidden="true" class="transition-transform duration-hover-scale group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Spacious Dark Footer -->
+    <footer class="w-full bg-charcoal-dark text-pure-white px-gutter-lg lg:px-16 pt-12 pb-6 overflow-hidden">
+      <!-- Slim Call-to-Action Strip -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-10 border-b border-charcoal-border">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="h-2.5 w-2.5 rounded-full bg-crimson shrink-0" aria-hidden="true"></span>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-pure-white">
+            Have a project in mind?
+          </p>
+        </div>
+        <a href="/schedule" class="inline-flex items-center justify-center gap-2 rounded-full bg-crimson px-gutter-lg py-3 font-label text-label-lg text-pure-white hover:bg-crimson-dark transition-colors shrink-0 min-h-[44px]">
+          <span>Let’s talk</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <!-- Contact & Four Compact Link Columns -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_2.2fr] gap-12 lg:gap-14 py-12 border-b border-charcoal-border">
+        <!-- Brand, Description, Email & Socials -->
+        <div class="space-y-gutter-md max-w-sm">
+          <a href="#top" class="inline-flex items-center gap-gutter-sm rounded-sm py-1">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-DEFAULT bg-sage-green text-pure-white font-headline text-label-lg">R</span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-pure-white">Reverse Cloud</span>
+          </a>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-light-gray leading-relaxed">
+            Web development, SaaS platforms, AI automation, UI/UX design, and resilient cloud systems.
+          </p>
+
+          <!-- Contact Email Placeholder -->
+          <div class="pt-1 space-y-gutter-sm">
+            <a href="mailto:hello@reverse-cloud.dev" class="inline-flex items-center gap-2 py-1.5 font-body text-body-sm text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">
+              <span class="material-symbols-outlined text-body-md text-crimson" aria-hidden="true">mail</span>
+              <span>[hello@reverse-cloud.dev — replace]</span>
+            </a>
+
+            <!-- Social Links Placeholders -->
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+              <a href="#social-linkedin-placeholder" aria-label="LinkedIn (replace placeholder URL)" title="LinkedIn (replace URL)" class="inline-flex h-10 w-10 items-center justify-center rounded-DEFAULT border border-charcoal-border bg-charcoal-dark text-ink-light-gray hover:border-crimson hover:bg-crimson hover:text-pure-white transition-colors">
+                <span class="font-label text-label-md">in</span>
+              </a>
+              <a href="#social-github-placeholder" aria-label="GitHub (replace placeholder URL)" title="GitHub (replace URL)" class="inline-flex h-10 w-10 items-center justify-center rounded-DEFAULT border border-charcoal-border bg-charcoal-dark text-ink-light-gray hover:border-crimson hover:bg-crimson hover:text-pure-white transition-colors">
+                <span class="font-label text-label-md">GH</span>
+              </a>
+              <a href="#social-x-placeholder" aria-label="X (replace placeholder URL)" title="X (replace URL)" class="inline-flex h-10 w-10 items-center justify-center rounded-DEFAULT border border-charcoal-border bg-charcoal-dark text-ink-light-gray hover:border-crimson hover:bg-crimson hover:text-pure-white transition-colors">
+                <span class="font-label text-label-md">X</span>
+              </a>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-slate-subtle pl-1">(Social links — replace)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Link Columns (2-column grid on mobile, 4-column on desktop) -->
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-x-gutter-lg gap-y-gutter-xl">
+          <div class="space-y-gutter-sm">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-pure-white tracking-wide">Explore</p>
+            <ul class="space-y-1 text-body-sm text-ink-light-gray">
+              <li><a href="/" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Home</a></li>
+              <li><a href="#top" aria-current="page" class="inline-flex items-center py-1.5 text-pure-white font-medium border-l-2 border-crimson pl-2">Services</a></li>
+              <li><a href="/portfolio" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Portfolio</a></li>
+              <li><a href="/about" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">About</a></li>
+              <li><a href="/blog" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Blog</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-gutter-sm">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-pure-white tracking-wide">Services</p>
+            <ul class="space-y-1 text-body-sm text-ink-light-gray">
+              <li><a href="#software-solution" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Web Development</a></li>
+              <li><a href="#saas-development" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">SaaS Development</a></li>
+              <li><a href="#ai-ml-training" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">AI &amp; Automation</a></li>
+              <li><a href="#ui-ux-design" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">UI/UX Design</a></li>
+              <li><a href="#database-management" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Cloud &amp; Systems</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-gutter-sm">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-pure-white tracking-wide">Work with us</p>
+            <ul class="space-y-1 text-body-sm text-ink-light-gray">
+              <li><a href="/contact" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Contact</a></li>
+              <li><a href="/schedule" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Book a Call <span class="text-slate-subtle ml-1">(placeholder)</span></a></li>
+              <li><a href="/portal" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Client Portal <span class="text-slate-subtle ml-1">(placeholder)</span></a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-gutter-sm">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-pure-white tracking-wide">Legal</p>
+            <ul class="space-y-1 text-body-sm text-ink-light-gray">
+              <li><a href="/privacy" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Privacy Policy</a></li>
+              <li><a href="/terms" class="inline-flex items-center py-1.5 hover:text-pure-white hover:underline hover:decoration-crimson decoration-2 underline-offset-4 transition-colors">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright Row -->
+      <div class="pt-gutter-lg pb-8 flex flex-wrap items-center justify-between gap-gutter-md text-body-sm text-ink-light-gray">
+        <span data-design-text-token="body-sm">© 2026 Reverse Cloud. All rights reserved.</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-slate-subtle">reverse-cloud.dev</span>
+      </div>
+
+      <!-- Oversized Low-Contrast Decorative Wordmark -->
+      <div class="pt-4 select-none pointer-events-none overflow-hidden" aria-hidden="true">
+        <svg viewBox="0 0 1200 132" class="w-full h-auto block" role="presentation">
+          <text x="600" y="112" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.05" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="132" letter-spacing="-4">REVERSE CLOUD</text>
+        </svg>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      // Category filter tabs
+      const filters = document.querySelectorAll('.rc-filter');
+      const rows = document.querySelectorAll('.rc-service-row');
+      filters.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cat = btn.getAttribute('data-filter');
+          filters.forEach(function (f) {
+            const active = f === btn;
+            f.setAttribute('aria-selected', active ? 'true' : 'false');
+            f.classList.toggle('bg-crimson', active);
+            f.classList.toggle('text-pure-white', active);
+            f.classList.toggle('text-ink-primary', !active);
+          });
+          rows.forEach(function (row) {
+            if (cat === 'all' || row.getAttribute('data-category') === cat) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Services Taskbar Hover & Click Mega-Menu
+      const trigger = document.getElementById('rc-services-trigger');
+      const megamenu = document.getElementById('rc-services-megamenu');
+      const chevron = document.getElementById('rc-services-chevron');
+      let closeTimer = null;
+
+      function openMenu() {
+        if (closeTimer) {
+          clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        megamenu.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+        megamenu.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+        trigger.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.classList.add('rotate-180');
+      }
+
+      function scheduleCloseMenu() {
+        closeTimer = setTimeout(function () {
+          megamenu.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+          megamenu.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+          trigger.setAttribute('aria-expanded', 'false');
+          if (chevron) chevron.classList.remove('rotate-180');
+        }, 140);
+      }
+
+      if (trigger && megamenu) {
+        trigger.addEventListener('mouseenter', openMenu);
+        trigger.addEventListener('mouseleave', scheduleCloseMenu);
+        megamenu.addEventListener('mouseenter', openMenu);
+        megamenu.addEventListener('mouseleave', scheduleCloseMenu);
+
+        trigger.addEventListener('click', function () {
+          const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+          if (isOpen) {
+            scheduleCloseMenu();
+          } else {
+            openMenu();
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            scheduleCloseMenu();
+          }
+        });
+
+        megamenu.querySelectorAll('.rc-megamenu-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            scheduleCloseMenu();
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -144,7 +144,7 @@ export function ServicesNavMenu({
                   {currentGroups.map((group) => (
                     <Link
                       key={group.id}
-                      href={`/services?group=${group.slug}`}
+                      href={`/services?group=${encodeURIComponent(group.slug)}#services-list`}
                       onClick={onNavigate}
                       className="block rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     >
@@ -200,7 +200,7 @@ export function ServicesNavMenu({
             {groups.map((group) => (
               <Link
                 key={group.id}
-                href={`/services?group=${group.slug}`}
+                href={`/services?group=${encodeURIComponent(group.slug)}#services-list`}
                 onClick={onNavigate}
                 className="block rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
               >
@@ -414,7 +414,7 @@ export function ServicesNavMenu({
                 {currentGroups.map((group) => (
                   <Link
                     key={group.id}
-                    href={`/services?group=${group.slug}`}
+                    href={`/services?group=${encodeURIComponent(group.slug)}#services-list`}
                     onClick={() => setOpen(false)}
                     className="group flex min-h-16 items-center justify-between gap-3 rounded-lg border border-border/70 bg-background/90 px-4 py-3 text-sm font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-muted/60 hover:shadow-md"
                   >
