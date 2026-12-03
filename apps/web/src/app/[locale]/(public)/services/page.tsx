@@ -5,12 +5,12 @@ import { getApprovedReviews } from "@/lib/reviews-catalog";
 export { generateMetadata } from "./legacy-services";
 export default async function Page(props: { params: Promise<{ locale: string }>; searchParams: Promise<{ group?: string; category?: string }> }) {
   const [{ locale }, query] = await Promise.all([props.params, props.searchParams]);
-  if (locale === "bn") return <LegacyServices {...props} />;
 
   const [services, groups, reviews] = await Promise.all([
     getPublishedServices(),
     getPublishedServiceGroups(locale),
     getApprovedReviews(locale, false),
   ]);
+  if (locale === "bn") return <LegacyServices {...props} />;
   return <ServicesStitch services={services} groups={groups} reviews={reviews} activeGroup={query.group ?? null} activeCategory={query.category ?? null} />;
 }

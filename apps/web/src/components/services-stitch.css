@@ -351,8 +351,8 @@
     font-weight: 600
 }
 .stitch-services .text-label-md {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 18px;
+    line-height: 24px;
     letter-spacing: 0px;
     font-weight: 600
 }
@@ -554,3 +554,51 @@
 @media(prefers-reduced-motion:reduce) { .stitch-services .rc-service-row,.stitch-services .rc-service-row::before,.stitch-services .rc-service-row h2,.stitch-services .rc-service-row p { transition:none!important; } }
 
 .stitch-services .rc-service-row > div { position:relative; z-index:1; }
+.stitch-services .services-category-track {
+    position: relative;
+    z-index: 0;
+    width: fit-content;
+    max-width: 100%;
+    background: rgb(230 57 70 / 7%);
+    border: 1px solid rgb(230 57 70 / 28%);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 6%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+}
+
+.stitch-services .services-category-track::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 2px 2px 5px -2px rgb(255 255 255 / 40%), inset -2px -2px 5px 2px rgb(255 255 255 / 40%), inset 0 -2px 0 rgb(230 57 70 / 8%);
+    content: "";
+    pointer-events: none;
+}
+
+.stitch-services .services-category-track .rc-filter {
+    min-height: 44px;
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding: 10px 16px;
+    color: #000;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 300ms ease-in-out;
+}
+
+.stitch-services .services-category-track .rc-filter:hover {
+    background: rgb(230 57 70 / 14%);
+    box-shadow: inset 2px 2px 5px -2px rgb(255 255 255 / 40%), inset -2px -1px 5px 0 rgb(255 255 255 / 40%), inset 0 -2px 0 rgb(230 57 70 / 12%);
+    color: #e63946;
+}
+
+.stitch-services .services-category-track .rc-filter[aria-current="page"] {
+    background: rgb(230 57 70 / 14%);
+    box-shadow: inset 0 1px 2px rgb(255 255 255 / 90%), 0 2px 7px rgb(55 115 189 / 22%);
+    color: #000;
+}
+
+.stitch-services .services-category-track .rc-filter:active {
+    transform: scale(0.98);
+}
+
