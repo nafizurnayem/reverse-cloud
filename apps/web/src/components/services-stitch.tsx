@@ -56,6 +56,10 @@ export function ServicesStitch({ services, groups, reviews, activeGroup, activeC
     : selectedCategory
     ? services.filter((service) => (service.category ?? "software") === selectedCategory)
     : services;
+  const effectiveCategory = selectedGroup?.category ?? selectedCategory;
+  const visibleGroups = effectiveCategory
+    ? groups.filter((group) => group.category === effectiveCategory)
+    : groups;
   const filterClass = (selected: boolean) => `rc-filter rounded-full px-gutter-md py-gutter-sm font-label text-label-md text-lg ${selected ? "bg-white text-crimson shadow-md" : "text-ink-primary"}`;
 
   return <>
@@ -66,7 +70,7 @@ export function ServicesStitch({ services, groups, reviews, activeGroup, activeC
           <button type="button" onClick={() => selectFilter({})} aria-current={!selectedGroup && !selectedCategory ? "page" : undefined} className={filterClass(!selectedGroup && !selectedCategory)}>
             All Services ({services.length})
           </button>
-          {groups.map((group) => <button type="button" key={group.id} onClick={() => selectFilter({ group: group.slug })} aria-current={selectedGroup?.id === group.id ? "page" : undefined} className={filterClass(selectedGroup?.id === group.id)}>
+          {visibleGroups.map((group) => <button type="button" key={group.id} onClick={() => selectFilter({ group: group.slug })} aria-current={selectedGroup?.id === group.id ? "page" : undefined} className={filterClass(selectedGroup?.id === group.id)}>
             {group.name}
           </button>)}
         </div>
