@@ -45,7 +45,7 @@ export default async function ServicesPage({ params, searchParams }: { params: P
       </div>
       <ActionMessage saved={query.saved ? t("saved") : null} error={errorMessage} />
       <EditorPanel title={selected ? t("editItem") : t("newService")} defaultOpen={Boolean(selected)}>
-        <form action={saveService} encType="multipart/form-data" className="content-form">
+        <form action={saveService} className="content-form">
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={selected?.id ?? ""} />
           <Field label={t("fields.nameEn")} name="name_en" defaultValue={selected?.name_en} required />
           <Field label={t("fields.nameBn")} name="name_bn" defaultValue={selected?.name_bn} />
