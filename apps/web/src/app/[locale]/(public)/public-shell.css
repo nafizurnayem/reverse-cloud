@@ -1,0 +1,26 @@
+﻿.public-shell { --primary:342 100% 35%; --ring:342 100% 35%; background:radial-gradient(ellipse at 18% 28%,#e8efff80,transparent 42%),radial-gradient(ellipse at 82% 68%,#e6f4ed80,transparent 38%),#fff; color:#18181b; }
+.public-shell #main-content {padding-top:100px;}
+.public-shell:has(.studio-home) #main-content {padding-top:0;}
+.public-shell ::selection {background:#b00035;color:white;}
+.public-shell .studio-nav,.public-shell .studio-home {--studio-accent:#b00035;}
+.public-shell .studio-hero-cta-primary,.public-shell .studio-get-started {background:#b00035;color:white;}
+.public-shell a:focus-visible,.public-shell button:focus-visible {outline:2px solid #b00035;outline-offset:4px;}
+.stitch-services {font-family:inherit;}
+.stitch-services [hidden] {display:none!important;}
+.stitch-services>section:first-child {background:transparent!important;}
+.shared-footer {background:#141816;color:#fff;padding:48px clamp(24px,6vw,96px) 0;overflow:hidden;}
+.footer-cta {display:flex;justify-content:space-between;align-items:center;gap:24px;padding-bottom:40px;border-bottom:1px solid #333;}
+.footer-cta h2 {font-size:clamp(24px,3vw,36px);font-weight:600;}
+.footer-button {background:#b00035;color:white;padding:14px 28px;border-radius:999px;}
+.footer-button:hover {background:#8f002b;}
+.footer-grid {display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:32px;padding:48px 0;border-bottom:1px solid #333;}
+.footer-brand {font-size:24px;font-weight:700;}
+.footer-grid p {color:#bfc5c1;line-height:1.8;max-width:300px;margin:20px 0;}
+.footer-grid h3 {font-weight:600;margin-bottom:16px;}
+.footer-grid nav a {display:block;color:#bfc5c1;padding:7px 0;line-height:1.5;}
+.shared-footer a {transition:color .2s,background .2s;}
+.footer-grid a:hover {color:#ff729b;}
+.footer-copyright {padding:24px 0;color:#bfc5c1;font-size:13px;}
+.footer-wordmark {font-size:clamp(40px,12vw,210px);font-weight:800;letter-spacing:-.07em;line-height:1.15;white-space:nowrap;color:#303733;text-align:center;}
+@media(max-width:1000px){.footer-grid{grid-template-columns:repeat(2,1fr)}.footer-grid>div{grid-column:1/-1}}
+@media(max-width:600px){.footer-cta{align-items:flex-start;flex-direction:column}.footer-grid{gap:24px}.shared-footer{padding-top:32px}}

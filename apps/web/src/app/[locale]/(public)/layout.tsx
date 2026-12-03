@@ -1,3 +1,5 @@
+import "./studio-home.css";
+import "./public-shell.css";
 import type { ReactNode } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -60,7 +62,7 @@ export default async function PublicLayout({ children }: Props) {
   const serviceGroups = await getPublishedServiceGroups(locale).catch(() => []);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+    <div className="public-shell relative flex min-h-screen flex-col bg-background text-foreground">
       <Header
         accountHref={accountHref}
         user={headerUser}

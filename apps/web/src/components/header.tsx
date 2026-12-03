@@ -33,7 +33,7 @@ export function Header({
   const pathname = usePathname();
   const localeHook = useLocale();
   const locale = localeProp ?? localeHook;
-  const isHome = pathname === "/";
+  const isHome = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const shouldAnimateConsultation = !hasActiveProject;
 
@@ -42,18 +42,14 @@ export function Header({
 
   const otherNavLinks = [
     { href: "/", label: t("home") },
-    { href: "/portfolio", label: t("portfolio") },
     { href: "/pricing", label: t("pricing") },
-    { href: "/blog", label: t("blog") },
     { href: "/about", label: t("about") },
     { href: "/schedule", label: t("schedule") },
     { href: "/contact", label: t("contact") },
   ];
   const homeNavLinks = [
     { href: "/services", label: `${t("software")} / ${t("hardware")}`, isServices: true },
-    { href: "/portfolio", label: t("portfolio") },
     { href: "/pricing", label: t("pricing") },
-    { href: "/blog", label: t("blog") },
     { href: "/about", label: t("about") },
     { href: "/schedule", label: t("schedule") },
     { href: "/contact", label: t("contact") },

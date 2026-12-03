@@ -1,0 +1,21 @@
+﻿/* Service panels: white at rest, photographic on hover and keyboard focus. */
+.rc-service-row { position:relative; isolation:isolate; overflow:hidden; background:#fff!important; color:#18181b!important; min-height:210px; padding-top:48px; padding-bottom:48px; transition:padding .35s ease, min-height .35s ease, border-radius .35s ease; }
+.rc-service-row::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(8,10,9,.88),rgba(8,10,9,.72)),var(--service-image) center/cover; opacity:0; transform:scale(1.06); transition:opacity .35s ease,transform .6s ease; }
+.rc-service-row h2 { color:#18181b!important; transition:color .25s ease; }
+.rc-service-row p { color:#52525b!important; transition:color .25s ease; }
+.rc-service-row a { color:#b00035!important; min-height:44px; align-items:center; }
+.rc-service-row:is(:hover,:focus-within) { min-height:320px; padding-top:80px; padding-bottom:80px; border-radius:24px; }
+.rc-service-row:is(:hover,:focus-within)::before { opacity:1; transform:scale(1); }
+.rc-service-row:is(:hover,:focus-within) h2,.rc-service-row:is(:hover,:focus-within) a { color:white!important; }
+.rc-service-row:is(:hover,:focus-within) p { color:#e4e4e7!important; }
+.rc-service-row a:focus-visible { outline:2px solid #fff; outline-offset:6px; border-radius:4px; }
+#saas-development { --service-image:url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=85'); }
+#software-solution { --service-image:url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=85'); }
+#database-management { --service-image:url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=85'); }
+#ui-ux-design { --service-image:url('https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=1600&q=85'); }
+#custom-ai-chatbot { --service-image:url('https://images.unsplash.com/photo-1531746790731-6c087fecd65a?auto=format&fit=crop&w=1600&q=85'); }
+#ai-ml-training { --service-image:url('https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=85'); }
+#hardware-software { --service-image:url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=85'); }
+#marketing-seo { --service-image:url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85'); }
+@media(max-width:767px) { .rc-service-row:is(:hover,:focus-within) { padding-top:56px; padding-bottom:56px; min-height:340px; border-radius:16px; } }
+@media(prefers-reduced-motion:reduce) { .rc-service-row,.rc-service-row::before,.rc-service-row h2,.rc-service-row p { transition:none!important; } }
