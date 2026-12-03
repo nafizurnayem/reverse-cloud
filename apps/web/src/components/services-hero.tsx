@@ -13,7 +13,7 @@ export function ServicesHero() {
     </section>
     <section className={styles.showcase} aria-label="Software and AI product showcase">
       <figure className={styles.frame}>
-        <Image src="/images/services/services-showcase.png" alt="Reverse Cloud concept interfaces: an AI assistant on mobile, a desktop analytics dashboard, and an automation workflow." width={1672} height={941} sizes="(max-width: 768px) 100vw, 80vw" priority />
+        <Image src="https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/services-showcase.png" alt="Reverse Cloud concept interfaces: an AI assistant on mobile, a desktop analytics dashboard, and an automation workflow." width={1672} height={941} sizes="(max-width: 768px) 100vw, 80vw" priority unoptimized />
       </figure>
     </section>
   </>;

@@ -52,6 +52,8 @@ function applyTrustedRedirectOrigin(response: NextResponse, request: NextRequest
 
 export async function proxy(request: NextRequest) {
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
+  const internalLocale = hasLocale(routing.locales, segments[0]) &&
+    request.headers.get("x-next-intl-locale") === segments[0];
   const session = await refreshSession(request);
   const area = protectedArea(request.nextUrl.pathname);
 
@@ -62,7 +64,7 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  if (hasLocale(routing.locales, segments[0])) {
+  if (hasLocale(routing.locales, segments[0]) && !internalLocale) {
     const locale = segments[0];
     const canonicalSegments = [...segments];
     while (hasLocale(routing.locales, canonicalSegments[0])) canonicalSegments.shift();
@@ -77,6 +79,8 @@ export async function proxy(request: NextRequest) {
 
   const localeResponse = handleLocale(request);
   const staffRoute = staffDashboardRoute(request.nextUrl.pathname);
+
+  if (internalLocale && !area) return session.applyTo(NextResponse.next());
 
   if (area) {
     const locale = selectedLocale(request, localeResponse);
@@ -100,6 +104,8 @@ export async function proxy(request: NextRequest) {
           true,
         );
       }
+
+      if (internalLocale) return session.applyTo(NextResponse.next(), true);
 
       if (staffRoute) {
         const locale = selectedLocale(request, localeResponse);
@@ -128,6 +134,8 @@ export async function proxy(request: NextRequest) {
       }
     }
   }
+
+  if (internalLocale) return session.applyTo(NextResponse.next(), true);
 
   return session.applyTo(applyTrustedRedirectOrigin(localeResponse, request), Boolean(area));
 }

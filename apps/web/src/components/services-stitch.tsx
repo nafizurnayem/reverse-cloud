@@ -8,20 +8,20 @@ import { ServicesReviews } from "./services-review-ring";
 import "./services-stitch.css";
 
 const serviceImages: Record<string, string> = {
-  "saas-development": "/images/services/service-1.jpg",
-  "software-development": "/images/services/service-2.jpg",
-  "website-development": "/images/services/service-2.jpg",
-  dbm: "/images/services/service-3.jpg",
-  "system-management": "/images/services/service-3.jpg",
-  "system-architecture-design": "/images/services/service-3.jpg",
-  "ui-ux-design": "/images/services/service-4.jpg",
-  "ai-chatbots-agents": "/images/services/service-5.jpg",
-  "ai-automation": "/images/services/service-6.jpg",
-  pcb: "/images/services/service-7.jpg",
-  sakjhdfjk: "/images/services/service-1.jpg",
-  marketing: "/images/services/service-8.jpg",
-  "crm-integration": "/images/services/service-8.jpg",
-  "adsense-services": "/images/services/service-8.jpg",
+  "saas-development": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-1.jpg",
+  "software-development": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-2.jpg",
+  "website-development": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-2.jpg",
+  dbm: "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-3.jpg",
+  "system-management": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-3.jpg",
+  "system-architecture-design": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-3.jpg",
+  "ui-ux-design": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-4.jpg",
+  "ai-chatbots-agents": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-5.jpg",
+  "ai-automation": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-6.jpg",
+  pcb: "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-7.jpg",
+  sakjhdfjk: "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-1.jpg",
+  marketing: "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-8.jpg",
+  "crm-integration": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-8.jpg",
+  "adsense-services": "https://pub-d35cdb2fc9ec42e4b98a9a1a2ceec1ec.r2.dev/Services_Page_Images/service-8.jpg",
 };
 
 type Props = {
