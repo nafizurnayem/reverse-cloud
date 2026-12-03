@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import type { CSSProperties } from "react";
