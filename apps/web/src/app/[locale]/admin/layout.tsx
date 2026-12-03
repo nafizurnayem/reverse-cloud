@@ -55,13 +55,7 @@ export default async function AdminLayout({ children, params }: {
   ];
 
   return (
-    <div className="admin-shell" id="admin-shell">
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `(function(){try{var t=localStorage.getItem('rc_admin_theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d)){document.getElementById('admin-shell').setAttribute('data-theme','dark');}}catch(e){}})();`,
-        }}
-      />
-
+    <div className="admin-shell" id="admin-shell" suppressHydrationWarning>
       {/* ── Top Navigation Bar (PostHog full-width style) ── */}
       <header className="admin-topbar">
         <div className="admin-topbar-left">

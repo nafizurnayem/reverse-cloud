@@ -56,7 +56,7 @@ export function ServicesStitch({ services, groups, reviews, activeGroup, activeC
     : selectedCategory
     ? services.filter((service) => (service.category ?? "software") === selectedCategory)
     : services;
-  const effectiveCategory = selectedGroup?.category ?? selectedCategory;
+  const effectiveCategory = selectedGroup ? selectedGroup.category : selectedCategory;
   const visibleGroups = effectiveCategory
     ? groups.filter((group) => group.category === effectiveCategory)
     : groups;

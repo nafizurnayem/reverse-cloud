@@ -33,7 +33,7 @@ export function Header({
   const pathname = usePathname();
   const localeHook = useLocale();
   const locale = localeProp ?? localeHook;
-  const isHome = true;
+  const isHome = !pathname.startsWith("/portal");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const shouldAnimateConsultation = !hasActiveProject;
 
@@ -300,8 +300,8 @@ export function Header({
                   ? "মেনু বন্ধ করুন"
                   : "Close menu"
                 : locale === "bn"
-                ? "মেনু খুলুন"
-                : "Open menu"
+                  ? "মেনু খুলুন"
+                  : "Open menu"
             }
           >
             {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

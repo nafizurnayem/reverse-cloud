@@ -1,3 +1,4 @@
+import "../(public)/public-shell.css";
 import { hasLocale } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
