@@ -34,7 +34,7 @@ jobs:
       # Starting Supabase applies every migration (and seed.sql) to an empty
       # database. If any migration is broken, this step fails.
       - name: Start local Supabase
-        run: supabase start
+        run: supabase start -x mailpit
 
       - name: Run database tests
         run: supabase test db
