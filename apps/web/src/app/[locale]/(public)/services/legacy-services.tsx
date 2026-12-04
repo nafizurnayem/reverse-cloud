@@ -10,6 +10,7 @@ import { getPublishedServices, getPublishedServiceGroups } from "@/lib/services-
 import { WizardContainer } from "@/components/wizard/wizard-container";
 import { getWizardQuestions } from "@/lib/wizard-server";
 import { ServiceIcon } from "@/components/service-icon";
+import { ServicesUrlCleaner } from "@/components/services-url-cleaner";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 
 type Props = {
@@ -94,6 +95,7 @@ export default async function ServicesPage({ params, searchParams }: Props) {
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <ServicesUrlCleaner />
       {/* Hero section */}
       <div className="mx-auto max-w-3xl text-center">
         <Badge variant="outline" className="mb-4 border-brand-accent/50 bg-brand-accent/10 text-primary">

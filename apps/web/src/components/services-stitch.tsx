@@ -9,6 +9,7 @@ import type { ServiceGroupNavItem } from "@/lib/services-server";
 import type { PublicReviewItem } from "@/lib/reviews-catalog";
 import { ServicesHero } from "./services-hero";
 import { ServicesReviews } from "./services-review-ring";
+import { ServicesUrlCleaner } from "./services-url-cleaner";
 import "./services-stitch.css";
 
 // From Uiverse.io by mymiamo - https://uiverse.io/mymiamo/yellow-rattlesnake-26
@@ -59,6 +60,7 @@ export function ServicesStitch({ services, groups, reviews, activeGroup, activeC
   const filterClass = (selected: boolean) => `rc-filter rounded-full px-gutter-md py-gutter-sm font-label text-label-md text-lg ${selected ? "bg-white text-crimson shadow-md" : "text-ink-primary"}`;
 
   return <>
+    <ServicesUrlCleaner />
     <ServicesHero />
     <div className="stitch-services">
       <nav aria-label="Service groups" className="w-full border-b border-divider bg-off-white px-gutter-lg py-gutter-md lg:px-16" aria-busy={isPending}>
