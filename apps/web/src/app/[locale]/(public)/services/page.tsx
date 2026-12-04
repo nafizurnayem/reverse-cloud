@@ -12,5 +12,5 @@ export default async function Page(props: { params: Promise<{ locale: string }>;
     getApprovedReviews(locale, false),
   ]);
   if (locale === "bn") return <LegacyServices {...props} />;
-  return <ServicesStitch services={services} groups={groups} reviews={reviews} activeGroup={query.group ?? null} activeCategory={query.category ?? null} />;
+  return <ServicesStitch key={`${query.group ?? ""}:${query.category ?? ""}`} services={services} groups={groups} reviews={reviews} activeGroup={query.group ?? null} activeCategory={query.category ?? null} />;
 }
