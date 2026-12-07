@@ -10,5 +10,5 @@ type Props = {
 export default async function WizardPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  redirect({ href: "/services#service-finder", locale });
+  redirect({ href: "/pricing#service-finder", locale });
 }

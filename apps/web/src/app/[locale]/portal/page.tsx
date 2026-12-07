@@ -110,7 +110,7 @@ export default async function PortalProjectsPage({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Card 1: Service Finder */}
             <Link
-              href="/services#service-finder"
+              href="/pricing#service-finder"
               className="group relative flex flex-col justify-between rounded-2xl border bg-card p-5 shadow-sm transition-all hover:border-primary/50 hover:shadow-md"
             >
               <div className="space-y-3">
