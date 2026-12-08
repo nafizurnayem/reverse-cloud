@@ -1,0 +1,63 @@
+/* From Uiverse.io by ahmed150up - https://uiverse.io/ahmed150up/fluffy-dragonfly-49
+MIT License, Copyright (c) ahmed150up (Ahmed Mostafa) */
+.card {
+  display: flex;
+  height: 56px;
+  width: 300px;
+  max-width: 100%;
+  margin-top: 24px;
+}
+
+.card .link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  color: whitesmoke;
+  text-decoration: none;
+  transition: background-color 0.25s;
+  border-radius: 50px;
+}
+
+.link svg {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: white;
+  z-index: 2;
+  transform: scale(1);
+}
+
+.link:is(:hover, :focus-visible) {
+  animation: social-bounce 0.4s linear;
+}
+
+.link:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.instagram:is(:hover, :focus-visible) {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.facebook:is(:hover, :focus-visible) { background-color: #1877f2; }
+.github:is(:hover, :focus-visible) { background-color: #333; }
+.youtube:is(:hover, :focus-visible) { background-color: #ff0033; }
+.pending { opacity: .55; }
+.pending:hover { opacity: 1; }
+.discord:is(:hover, :focus-visible) { background-color: #5865f2; }
+.whatsapp:is(:hover, :focus-visible) { background-color: #12a50b; }
+
+@keyframes social-bounce {
+  40% { transform: scale(1.4); }
+  60% { transform: scale(0.8); }
+  80% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .link { animation: none; transition: none; }
+}
