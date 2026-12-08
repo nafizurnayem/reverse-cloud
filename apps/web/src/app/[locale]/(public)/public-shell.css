@@ -24,3 +24,92 @@
 .footer-wordmark {font-size:clamp(40px,12vw,210px);font-weight:800;letter-spacing:-.07em;line-height:1.15;white-space:nowrap;color:#303733;text-align:center;}
 @media(max-width:1000px){.footer-grid{grid-template-columns:repeat(2,1fr)}.footer-grid>div{grid-column:1/-1}}
 @media(max-width:600px){.footer-cta{align-items:flex-start;flex-direction:column}.footer-grid{gap:24px}.shared-footer{padding-top:32px}}
+
+/* Schedule page: soft morning light that slowly drifts. A warm-to-cool near
+   white base, with blush, sky, lilac and mint glows moving behind the content. */
+.public-shell:has([data-schedule-page]) {
+  isolation: isolate;
+  overflow-x: clip;
+  background: linear-gradient(180deg, #fdf7f9 0%, #fbfafd 40%, #f5f8fb 100%);
+}
+
+.schedule-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.schedule-aurora > span {
+  position: absolute;
+  width: max(60vw, 34rem);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.schedule-aurora-blush {
+  top: -22%;
+  right: -14%;
+  background: radial-gradient(circle, hsl(342 100% 88% / 0.6) 0%, transparent 65%);
+  animation-name: schedule-drift-blush;
+  animation-duration: 18s;
+}
+
+.schedule-aurora-sky {
+  top: -26%;
+  left: -18%;
+  background: radial-gradient(circle, hsl(218 100% 89% / 0.75) 0%, transparent 65%);
+  animation-name: schedule-drift-sky;
+  animation-duration: 22s;
+}
+
+.schedule-aurora-lilac {
+  top: 30%;
+  left: 18%;
+  background: radial-gradient(circle, hsl(262 85% 92% / 0.7) 0%, transparent 65%);
+  animation-name: schedule-drift-lilac;
+  animation-duration: 24s;
+}
+
+.schedule-aurora-mint {
+  bottom: -30%;
+  right: -10%;
+  background: radial-gradient(circle, hsl(158 50% 86% / 0.6) 0%, transparent 65%);
+  animation-name: schedule-drift-mint;
+  animation-duration: 16s;
+}
+
+@keyframes schedule-drift-blush {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-14vw, 10vh, 0) scale(1.15); }
+  100% { transform: translate3d(-4vw, 22vh, 0) scale(0.95); }
+}
+
+@keyframes schedule-drift-sky {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(16vw, 14vh, 0) scale(0.9); }
+  100% { transform: translate3d(6vw, 28vh, 0) scale(1.1); }
+}
+
+@keyframes schedule-drift-lilac {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(22vw, -12vh, 0) scale(1.2); }
+  100% { transform: translate3d(-10vw, 6vh, 0) scale(0.9); }
+}
+
+@keyframes schedule-drift-mint {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-18vw, -14vh, 0) scale(1.1); }
+  100% { transform: translate3d(-30vw, -4vh, 0) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-aurora > span {
+    animation: none !important;
+  }
+}

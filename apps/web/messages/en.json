@@ -1145,8 +1145,8 @@
   },
   "Schedule": {
     "eyebrow": "Book a Consultation",
-    "title": "Schedule a Call with Our Engineers",
-    "description": "Choose a meeting type and available time slot to discuss your architecture, AI workflows, or cloud infrastructure requirements.",
+    "title": "Book a call with our engineers",
+    "description": "Pick a meeting and a time that suits you. We'll email you a calendar invite with a Google Meet link.",
     "metadata": {
       "title": "Schedule a Consultation | Reverse Cloud",
       "description": "Book a 30-minute discovery call or 45-minute technical consultation with our engineering team."
