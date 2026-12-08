@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { Link, getPathname } from "@/i18n/navigation";
@@ -7,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { ShowreelStage } from "@/components/home/showreel-stage";
 import { StudioMetrics } from "@/components/home/studio-metrics";
 import { StudioCaseStudies } from "@/components/home/studio-case-studies";
+import { StudioBooking } from "@/components/home/studio-booking";
 import { getPublishedServices } from "@/lib/services-server";
 import { getApprovedReviews } from "@/lib/reviews-catalog";
 import { StudioReviewCarousel } from "@/components/home/studio-review-carousel";
@@ -128,15 +128,7 @@ export default async function HomePage({ params }: Props) {
           ))}
         </div>
       </section>
-      <section className="studio-booking" aria-labelledby="studio-booking-heading">
-        <div className="studio-booking-inner">
-          <h2 id="studio-booking-heading">{isBn ? "চলুন কথা বলি" : "Let’s Talk"}</h2>
-          <Link href="/schedule" className="studio-booking-link">
-            {isBn ? "কল বুক করুন" : "Book a Call"}
-            <ArrowUpRight aria-hidden="true" size={40} strokeWidth={1.75} />
-          </Link>
-        </div>
-      </section>
+      <StudioBooking isBn={isBn} />
     </div>
   );
 }
