@@ -1,23 +1,13 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Script from "next/script";
-import {
-  Calendar as CalendarIcon,
-  CheckCircle2,
-  Clock,
-  Globe,
-  Loader2,
-  Mail,
-  Send,
-  Sparkles,
-  User,
-  UserCheck,
-} from "lucide-react";
+import { Check, ChevronDown, Clock, Globe, Loader2, RotateCw } from "lucide-react";
 import type { ScheduleMeetingType, SchedulePrefill } from "@/lib/schedule-server";
 import { scheduleDayRange, upcomingScheduleDays } from "@/lib/schedule-time";
-import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
+import { bookingCountryCodes, normalizePhoneNumber } from "@/lib/phone";
+import { resetScheduleSelection, updateScheduleSelection } from "./schedule-selection";
 
 interface ScheduleViewProps {
   meetingTypes: ScheduleMeetingType[];
@@ -38,8 +28,101 @@ interface BookingConfirmedDetails {
   meetingUrl?: string;
 }
 
+const TIME_ZONE_OPTIONS = [
+  { value: "Asia/Dhaka", label: "Dhaka (GMT+6)" },
+  { value: "UTC", label: "UTC" },
+  { value: "Europe/London", label: "London" },
+  { value: "America/New_York", label: "New York" },
+];
+
+// Shared button motion: lift on hover, press in on click.
+const pressable =
+  "transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] motion-reduce:transform-none";
+
+// Choice buttons in the picker: bigger lift on hover, press in on click.
+const liftable =
+  "transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-out hover:-translate-y-1 active:translate-y-0 active:scale-[0.96] motion-reduce:transform-none";
+
+// A soft ripple that spreads from where the button was clicked or tapped.
+function ripple(event: React.PointerEvent<HTMLElement>) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = event.currentTarget;
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2;
+  const wave = document.createElement("span");
+  wave.className = "schedule-ripple";
+  wave.style.width = `${size}px`;
+  wave.style.height = `${size}px`;
+  wave.style.left = `${event.clientX - rect.left - size / 2}px`;
+  wave.style.top = `${event.clientY - rect.top - size / 2}px`;
+  target.appendChild(wave);
+  window.setTimeout(() => wave.remove(), 650);
+}
+
+// Moves one highlight behind the selected button so a new choice slides into place.
+function useSlidingHighlight(selectedKey: string | null, layoutKey: string) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const highlight = highlightRef.current;
+    if (!container || !highlight) return;
+
+    const target = selectedKey
+      ? Array.from(container.querySelectorAll<HTMLElement>("[data-highlight-key]")).find(
+          (element) => element.dataset.highlightKey === selectedKey
+        )
+      : undefined;
+
+    const place = (animate: boolean) => {
+      if (!target) {
+        highlight.style.opacity = "0";
+        return;
+      }
+      const wasHidden = highlight.style.opacity !== "1";
+      if (wasHidden || !animate) highlight.style.transition = "none";
+      highlight.style.width = `${target.offsetWidth}px`;
+      highlight.style.height = `${target.offsetHeight}px`;
+      highlight.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+      highlight.style.opacity = "1";
+      if (wasHidden || !animate) {
+        void highlight.offsetWidth;
+        highlight.style.transition = "";
+      }
+    };
+
+    place(true);
+    // Only re-measure (without animating) when the layout really changes size.
+    let lastSize = `${container.clientWidth}x${container.clientHeight}`;
+    const observer = new ResizeObserver(() => {
+      const size = `${container.clientWidth}x${container.clientHeight}`;
+      if (size === lastSize) return;
+      lastSize = size;
+      place(false);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [selectedKey, layoutKey]);
+
+  return { containerRef, highlightRef };
+}
+
+const highlightClass =
+  "pointer-events-none absolute left-0 top-0 z-0 bg-primary opacity-0 shadow-card transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+
+// Names are letters only (any language), with spaces, dots, hyphens and apostrophes.
+const NAME_BLOCKED_CHARACTERS = /[^\p{L}\p{M}\s.'-]/gu;
+const NAME_PATTERN = /^\p{L}[\p{L}\p{M}\s.'-]*$/u;
+// name@example.com: a local part, a domain, and a letters-only ending such as .com or .com.bd.
+const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+
+const fieldClass =
+  "w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15";
+
 export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: ScheduleViewProps) {
   const isBn = locale === "bn";
+  const dateLocale = isBn ? "bn-BD" : "en-US";
 
   const [selectedMeetingType, setSelectedMeetingType] = useState<string>(
     meetingTypes[0]?.key || "discovery_call"
@@ -61,9 +144,12 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
   const [availabilityRetry, setAvailabilityRetry] = useState<number>(0);
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
 
-  // Form Fields
   const [name, setName] = useState<string>(prefill.name);
   const [email, setEmail] = useState<string>(prefill.email);
+  const [nameHasBlockedCharacters, setNameHasBlockedCharacters] = useState<boolean>(false);
+  const [emailTouched, setEmailTouched] = useState<boolean>(false);
+  const [phoneCountry, setPhoneCountry] = useState<string>("BD");
+  const [phone, setPhone] = useState<string>("");
   const [company, setCompany] = useState<string>(prefill.company);
   const [notes, setNotes] = useState<string>("");
 
@@ -72,11 +158,12 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, startSubmit] = useTransition();
 
-  // Keep each card's visible date and submitted date key in the selected timezone.
-  const upcomingDays = upcomingScheduleDays(
-    new Date(),
-    timeZone,
-    isBn ? "bn-BD" : "en-US"
+  // Keep each visible date and submitted date key in the selected timezone.
+  const upcomingDays = upcomingScheduleDays(new Date(), timeZone, dateLocale);
+  const { containerRef: dayStripRef, highlightRef: dayHighlightRef } = useSlidingHighlight(selectedDate, timeZone);
+  const { containerRef: timeGridRef, highlightRef: timeHighlightRef } = useSlidingHighlight(
+    selectedSlot?.start ?? null,
+    `${selectedMeetingType}-${selectedDate}-${timeZone}-${slots.length}`
   );
 
   // Fetch live availability from Cal.com through the scheduling API.
@@ -130,6 +217,18 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
     };
   }, [selectedMeetingType, selectedDate, timeZone, availabilityRetry]);
 
+  // Let the hero calendar card show what is picked here.
+  useEffect(() => {
+    updateScheduleSelection({
+      date: selectedDate,
+      meetingKey: selectedMeetingType,
+      slotStart: selectedSlot?.start ?? null,
+      timeZone,
+    });
+  }, [selectedDate, selectedMeetingType, selectedSlot, timeZone]);
+
+  useEffect(() => resetScheduleSelection, []);
+
   useEffect(() => {
     const refresh = () => setAvailabilityRetry((value) => value + 1);
     const interval = window.setInterval(refresh, 30_000);
@@ -144,16 +243,35 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!name.trim()) {
-      setErrorMsg(isBn ? "অনুগ্রহ করে আপনার নাম লিখুন।" : "Please enter your name.");
+    if (name.trim().length < 2 || !NAME_PATTERN.test(name.trim())) {
+      setErrorMsg(
+        isBn
+          ? "অনুগ্রহ করে শুধু অক্ষর দিয়ে আপনার নাম লিখুন।"
+          : "Enter your name using letters only."
+      );
       return;
     }
-    if (!email.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
-      setErrorMsg(isBn ? "অনুগ্রহ করে সঠিক ইমেইল লিখুন।" : "Please enter a valid work email.");
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setEmailTouched(true);
+      setErrorMsg(
+        isBn
+          ? "ইমেইল এই রকম হতে হবে: name@example.com"
+          : "Enter your email like this: name@example.com"
+      );
+      return;
+    }
+    const phoneCode = bookingCountryCodes.find((item) => item.country === phoneCountry)?.code ?? "";
+    const normalizedPhone = phone.trim() ? normalizePhoneNumber(phoneCode, phone) : null;
+    if (phone.trim() && !normalizedPhone) {
+      setErrorMsg(
+        isBn
+          ? "সঠিক ফোন নম্বর লিখুন, অথবা ঘরটি খালি রাখুন।"
+          : "Enter a valid phone number for the country you picked, or leave it empty."
+      );
       return;
     }
     if (!selectedSlot) {
-      setErrorMsg(isBn ? "অনুগ্রহ করে একটি সময় নির্বাচন করুন।" : "Please select an available time slot.");
+      setErrorMsg(isBn ? "অনুগ্রহ করে একটি সময় নির্বাচন করুন।" : "Pick a time for the call.");
       return;
     }
 
@@ -176,6 +294,7 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
             timeZone,
             name: name.trim(),
             email: email.trim(),
+            phone: normalizedPhone,
             company: company.trim() || null,
             notes: notes.trim() || null,
             locale: isBn ? "bn" : "en",
@@ -189,6 +308,7 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
             setConfirmedDetails(data.booking);
           }
           setBookingConfirmed(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
           window.turnstile?.reset();
           if (data.code === "slot_unavailable") {
@@ -197,11 +317,11 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
             setErrorMsg(
               isBn
                 ? "এই সময়টি আর উপলব্ধ নেই। অনুগ্রহ করে অন্য একটি সময় নির্বাচন করুন।"
-                : "This slot is no longer available. Please select another time."
+                : "Someone just took that time. Pick another one."
             );
           } else if (data.code === "active_booking_exists") {
             const availableAfter = typeof data.availableAfter === "string"
-              ? new Date(data.availableAfter).toLocaleString(isBn ? "bn-BD" : "en-US", {
+              ? new Date(data.availableAfter).toLocaleString(dateLocale, {
                   dateStyle: "medium",
                   timeStyle: "short",
                   timeZone,
@@ -210,20 +330,20 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
             setErrorMsg(
               isBn
                 ? `এই ইমেইলে ইতিমধ্যে একটি সক্রিয় বুকিং রয়েছে। বর্তমান মিটিং শেষ হওয়ার পর${availableAfter ? ` (${availableAfter})` : ""} আপনি আবার বুক করতে পারবেন।`
-                : `This email already has an active booking. You can book another meeting after it ends${availableAfter ? ` (${availableAfter})` : ""}.`
+                : `This email already has a call booked. You can book another one after it ends${availableAfter ? ` (${availableAfter})` : ""}.`
             );
           } else if (data.code === "turnstile_failed") {
             setErrorMsg(
               isBn
                 ? "সিকিউরিটি ভেরিফিকেশন ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
-                : "Security verification failed. Please try again."
+                : "The security check didn't pass. Try booking again."
             );
           } else {
             setErrorMsg(
               data.message ||
                 (isBn
                   ? "বুকিং সম্পন্ন করা যায়নি। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"
-                  : "Unable to complete booking. Please try again later.")
+                  : "The call couldn't be booked. Try again in a few minutes.")
             );
           }
         }
@@ -232,7 +352,7 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
         setErrorMsg(
           isBn
             ? "নেটওয়ার্ক ত্রুটি। অনুগ্রহ করে আবার চেষ্টা করুন।"
-            : "Network error occurred. Please try again."
+            : "We couldn't reach the server. Check your connection and try again."
         );
       }
     });
@@ -240,445 +360,528 @@ export function ScheduleView({ meetingTypes, prefill, locale, siteKey }: Schedul
 
   function formatSlotTime(slotIso: string) {
     try {
-      return new Date(slotIso).toLocaleTimeString(isBn ? "bn-BD" : "en-US", {
+      return new Date(slotIso).toLocaleTimeString(dateLocale, {
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
+        timeZone,
       });
     } catch {
       return slotIso.slice(11, 16);
     }
   }
 
+  function formatLongDate(isoDate: string) {
+    try {
+      return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString(dateLocale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      });
+    } catch {
+      return isoDate;
+    }
+  }
+
   const currentMeeting = meetingTypes.find((m) => m.key === selectedMeetingType) || meetingTypes[0];
+  const minutesLabel = isBn ? "মিনিট" : "min";
+  const timeZoneOptions = TIME_ZONE_OPTIONS.some((option) => option.value === timeZone)
+    ? TIME_ZONE_OPTIONS
+    : [{ value: timeZone, label: timeZone.replace(/_/g, " ") }, ...TIME_ZONE_OPTIONS];
 
-  return (
-    <div className="space-y-10">
-      {/* Signed-in Prefill Status Banner */}
-      {prefill.isSignedIn ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs font-medium text-emerald-600 dark:text-emerald-400 shadow-sm">
-          <UserCheck className="h-5 w-5 shrink-0" />
-          <div className="flex-1">
-            <span className="font-bold">
-              {isBn ? "সাইন-ইন অ্যাকাউন্টের সাথে সংযুক্ত: " : "Signed-in Account Connected: "}
-            </span>
-            <span>
-              {prefill.name} ({prefill.email})
-            </span>
-            <span className="block text-[11px] text-muted-foreground mt-0.5">
-              {isBn
-                ? "আপনার যোগাযোগের তথ্য স্বয়ংক্রিয়ভাবে নিচে পূরণ করা হয়েছে।"
-                : "Your profile details have been automatically pre-filled below."}
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-border/70 bg-card p-4 text-xs text-muted-foreground shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <User className="h-4 w-4 text-primary" />
-            <span>
-              {isBn
-                ? "পূর্বে নিবন্ধিত ক্লায়েন্ট? দ্রুত বুকিংয়ের জন্য সাইন ইন করুন।"
-                : "Existing client or portal user? Sign in for instant prefill."}
-            </span>
-          </div>
-          <Link
-            href="/login?next=%2Fschedule"
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline text-xs"
-          >
-            <span>{isBn ? "সাইন ইন করুন →" : "Sign In →"}</span>
-          </Link>
-        </div>
-      )}
+  if (bookingConfirmed) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-8 text-center shadow-card sm:p-12 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
+        <svg
+          viewBox="0 0 52 52"
+          className="schedule-check mx-auto h-16 w-16 text-primary"
+          aria-hidden="true"
+        >
+          <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="2.5" />
+          <path d="M15 27l7 7 15-16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
 
-      {/* Confirmation View */}
-      {bookingConfirmed ? (
-        <div className="rounded-3xl border border-emerald-500/30 bg-card p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-xl space-y-6">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
+        <h2 className="mt-6 text-2xl font-bold tracking-tight text-foreground">
+          {isBn ? "আপনার মিটিং নিশ্চিত হয়েছে" : "Your call is booked"}
+        </h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {isBn
+            ? `আমরা ${email} ঠিকানায় মিটিং লিঙ্ক এবং ক্যালেন্ডার ইনভাইট পাঠিয়েছি।`
+            : `We sent a calendar invite with the Google Meet link to ${email}.`}
+        </p>
 
-          <div className="space-y-2">
-            <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              {isBn ? "বুকিং নিশ্চিত হয়েছে" : "Meeting Scheduled"}
-            </Badge>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              {isBn ? "আপনার মিটিং অনুরোধ সফল হয়েছে!" : "Your Consultation is Booked!"}
-            </h2>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              {isBn
-                ? `আমরা ${email} ঠিকানায় মিটিং লিঙ্ক এবং গুগল ক্যালেন্ডার ইনভাইট পাঠিয়েছি।`
-                : `A calendar invitation and Google Meet link have been sent to ${email}.`}
-            </p>
+        <dl className="mt-8 divide-y divide-border rounded-xl bg-secondary/60 px-5 text-left text-sm">
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-muted-foreground">{isBn ? "মিটিং" : "Meeting"}</dt>
+            <dd className="text-right font-semibold text-foreground">
+              {currentMeeting?.name}, {currentMeeting?.durationMinutes} {minutesLabel}
+            </dd>
           </div>
-
-          <div className="rounded-2xl border bg-muted/20 p-5 text-left text-xs space-y-2.5 font-mono">
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-muted-foreground">{isBn ? "মিটিং ধরন:" : "Meeting Type:"}</span>
-              <span className="font-bold text-foreground">{currentMeeting?.name}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-muted-foreground">{isBn ? "তারিখ ও সময়:" : "Date & Time:"}</span>
-              <span className="font-bold text-foreground">
-                {selectedDate} ({selectedSlot ? formatSlotTime(selectedSlot.start) : ""})
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">{isBn ? "সময় অঞ্চল:" : "Timezone:"}</span>
-              <span className="font-bold text-foreground">{timeZone}</span>
-            </div>
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-muted-foreground">{isBn ? "সময়" : "When"}</dt>
+            <dd className="text-right font-semibold text-foreground">
+              {formatLongDate(selectedDate)}
+              {selectedSlot ? `, ${formatSlotTime(selectedSlot.start)}` : ""}
+            </dd>
           </div>
+          <div className="flex justify-between gap-4 py-3">
+            <dt className="text-muted-foreground">{isBn ? "সময় অঞ্চল" : "Time zone"}</dt>
+            <dd className="text-right font-semibold text-foreground">{timeZone.replace(/_/g, " ")}</dd>
+          </div>
+        </dl>
 
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           {confirmedDetails?.meetingUrl && (
-            <div className="pt-1">
-              <a
-                href={confirmedDetails.meetingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
-              >
-                <span>{isBn ? "মিটিং লিংকে যোগ দিন →" : "Join Meeting Link →"}</span>
-              </a>
-            </div>
+            <a
+              href={confirmedDetails.meetingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:shadow-card ${pressable}`}
+            >
+              {isBn ? "মিটিংয়ে যোগ দিন" : "Open meeting link"}
+            </a>
           )}
-
           <button
             type="button"
             onClick={() => {
               setBookingConfirmed(false);
               setSelectedSlot(null);
             }}
-            className="inline-flex items-center justify-center rounded-xl border bg-background px-5 py-2.5 text-xs font-semibold hover:bg-muted transition-colors"
+            className={`inline-flex items-center justify-center rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary/40 hover:shadow-subtle ${pressable}`}
           >
-            {isBn ? "অন্য একটি সময় নির্ধারণ করুন" : "Schedule Another Call"}
+            {isBn ? "আরেকটি মিটিং বুক করুন" : "Book another call"}
           </button>
         </div>
-      ) : (
-        /* Booking Interface */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Meeting Selection & Calendar */}
-          <div className="min-w-0 lg:col-span-7 space-y-6">
-            {/* Step 1: Meeting Type Cards */}
-            <div className="space-y-3">
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {isBn ? "১. মিটিং ধরন নির্বাচন করুন" : "1. Select Meeting Type"}
-              </label>
+      </div>
+    );
+  }
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {meetingTypes.map((mt) => {
-                  const isSelected = selectedMeetingType === mt.key;
-                  return (
-                    <button
-                      key={mt.key}
-                      type="button"
-                      onClick={() => {
-                        setSelectedMeetingType(mt.key);
-                        setSelectedSlot(null);
-                      }}
-                      className={`relative flex flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
-                        isSelected
-                          ? "border-primary bg-primary/5 ring-1 ring-primary shadow-sm"
-                          : "border-border/70 bg-card hover:border-primary/40"
+  return (
+    <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-card lg:grid-cols-[minmax(0,1fr)_380px] animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150 fill-mode-both motion-reduce:animate-none">
+      {/* Choices */}
+      <div className="min-w-0 space-y-10 p-6 sm:p-8 lg:p-10">
+        <section aria-labelledby="schedule-step-meeting">
+          <StepHeading id="schedule-step-meeting" number={1}>
+            {isBn ? "মিটিংয়ের ধরন" : "Choose a meeting"}
+          </StepHeading>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {meetingTypes.map((mt) => {
+              const isSelected = selectedMeetingType === mt.key;
+              return (
+                <button
+                  key={mt.key}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onPointerDown={ripple}
+                  onClick={() => {
+                    if (mt.key !== selectedMeetingType) setSlots([]);
+                    setSelectedMeetingType(mt.key);
+                    setSelectedSlot(null);
+                  }}
+                  className={`schedule-choice group relative isolate overflow-hidden rounded-xl border p-5 text-left ${liftable} ${
+                    isSelected
+                      ? "border-primary bg-primary/[0.06] shadow-subtle hover:shadow-card"
+                      : "border-border bg-card hover:border-primary/50 hover:shadow-card"
+                  }`}
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="text-base font-semibold text-foreground">{mt.name}</span>
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,border-color] duration-200 group-hover:scale-110 motion-reduce:transform-none ${
+                        isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border group-hover:border-primary"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                            <Clock className="h-3 w-3" />
-                            <span>
-                              {mt.durationMinutes} {isBn ? "মিনিট" : "min"}
-                            </span>
-                          </span>
-                          {isSelected && <CheckCircle2 className="h-4 w-4 text-primary" />}
-                        </div>
-                        <h3 className="text-sm font-bold text-foreground">{mt.name}</h3>
-                        <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                          {mt.description}
-                        </p>
-                      </div>
+                      {isSelected && (
+                        <Check className="schedule-check-pop h-3 w-3" strokeWidth={3} />
+                      )}
+                    </span>
+                  </span>
+                  <span className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {mt.durationMinutes} {minutesLabel}
+                  </span>
+                  <span className="mt-3 block text-sm leading-relaxed text-muted-foreground">{mt.description}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section aria-labelledby="schedule-step-day">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <StepHeading id="schedule-step-day" number={2}>
+              {isBn ? "দিন বেছে নিন" : "Pick a day"}
+            </StepHeading>
+            <label className="group flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:border-primary/50 hover:shadow-subtle focus-within:border-primary">
+              <Globe className="h-4 w-4 transition-[transform,color] duration-500 group-hover:rotate-[30deg] group-hover:text-primary motion-reduce:transform-none" aria-hidden="true" />
+              <span className="sr-only">{isBn ? "সময় অঞ্চল" : "Time zone"}</span>
+              <select
+                value={timeZone}
+                onChange={(e) => {
+                  const nextTimeZone = e.target.value;
+                  setSlots([]);
+                  setTimeZone(nextTimeZone);
+                  setSelectedDate(upcomingScheduleDays(new Date(), nextTimeZone, "en-US", 1)[0].iso);
+                  setSelectedSlot(null);
+                }}
+                className="cursor-pointer bg-transparent text-foreground focus:outline-none"
+              >
+                {timeZoneOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div ref={dayStripRef} className="schedule-strip relative -mx-1 mt-4 flex snap-x gap-2 overflow-x-auto px-1 pb-3 pt-2">
+            <span ref={dayHighlightRef} className={`${highlightClass} rounded-xl`} aria-hidden="true" />
+            {upcomingDays.map((day) => {
+              const isSelected = selectedDate === day.iso;
+              return (
+                <button
+                  key={day.iso}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={formatLongDate(day.iso)}
+                  data-highlight-key={day.iso}
+                  onPointerDown={ripple}
+                  onClick={(e) => {
+                    e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+                    if (day.iso !== selectedDate) setSlots([]);
+                    updateScheduleSelection({ pickedDay: true });
+                    setSelectedDate(day.iso);
+                    setSelectedSlot(null);
+                  }}
+                  className={`group relative z-10 flex min-w-[4.25rem] snap-start flex-col items-center overflow-hidden rounded-xl border px-2 py-3 transition-[transform,box-shadow,border-color,color] duration-300 ease-out ${
+                    isSelected
+                      ? "border-transparent text-primary-foreground"
+                      : "border-border text-foreground hover:-translate-y-1 hover:border-primary/50 hover:shadow-card active:translate-y-0 active:scale-[0.94] motion-reduce:transform-none"
+                  }`}
+                >
+                  <span className={`text-xs transition-colors duration-300 ${isSelected ? "opacity-85" : "text-muted-foreground"}`}>{day.dayName}</span>
+                  <span className="mt-0.5 text-xl font-bold leading-none transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">{day.dayNumber}</span>
+                  <span className={`mt-1 text-xs transition-colors duration-300 ${isSelected ? "opacity-85" : "text-muted-foreground"}`}>{day.monthName}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section aria-labelledby="schedule-step-time" aria-busy={loadingSlots}>
+          <StepHeading id="schedule-step-time" number={3}>
+            {isBn ? "সময় বেছে নিন" : "Pick a time"}
+          </StepHeading>
+          <p className="mt-1 pl-9 text-sm text-muted-foreground">{formatLongDate(selectedDate)}</p>
+
+          <div className="mt-4">
+            {loadingSlots && slots.length === 0 ? (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, index) => (
+                  <div key={index} className="h-11 animate-pulse rounded-lg bg-muted" />
+                ))}
+              </div>
+            ) : availabilityError ? (
+              <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center text-sm text-foreground animate-in fade-in duration-300">
+                <p>
+                  {isBn
+                    ? "সময়সূচি এখন লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।"
+                    : "Open times couldn't be loaded right now."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAvailabilityRetry((value) => value + 1)}
+                  className={`group mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 font-semibold hover:border-primary/40 hover:shadow-subtle ${pressable}`}
+                >
+                  <RotateCw className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90 motion-reduce:transition-none" aria-hidden="true" />
+                  {isBn ? "আবার চেষ্টা করুন" : "Try again"}
+                </button>
+              </div>
+            ) : slots.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground animate-in fade-in duration-300">
+                {isBn
+                  ? "এই দিনে কোনো খালি সময় নেই। অন্য একটি দিন বেছে নিন।"
+                  : "No open times on this day. Try another day."}
+              </div>
+            ) : (
+              <div
+                key={`${selectedMeetingType}-${selectedDate}-${timeZone}`}
+                ref={timeGridRef}
+                className="relative grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4"
+              >
+                <span ref={timeHighlightRef} className={`${highlightClass} rounded-lg`} aria-hidden="true" />
+                {slots.map((slot, index) => {
+                  const isSelected = selectedSlot?.start === slot.start;
+                  return (
+                    <button
+                      key={slot.start}
+                      type="button"
+                      aria-pressed={isSelected}
+                      data-highlight-key={slot.start}
+                      onPointerDown={ripple}
+                      onClick={() => setSelectedSlot(slot)}
+                      style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
+                      className={`relative z-10 overflow-hidden rounded-lg border px-3 py-2.5 text-sm font-semibold tabular-nums transition-[transform,box-shadow,border-color,color] duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards motion-reduce:animate-none ${
+                        isSelected
+                          ? "border-transparent text-primary-foreground"
+                          : "border-border text-foreground hover:-translate-y-1 hover:border-primary hover:text-primary hover:shadow-card active:translate-y-0 active:scale-[0.94] motion-reduce:transform-none"
+                      }`}
+                    >
+                      {formatSlotTime(slot.start)}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            )}
+          </div>
+        </section>
+      </div>
 
-            {/* Step 2: Date Selector */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  {isBn ? "২. সুবিধাজনক দিন বেছে নিন" : "2. Choose Available Day"}
-                </label>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/40 px-2.5 py-1 rounded-xl border border-border/70">
-                  <Globe className="h-3.5 w-3.5 text-primary" />
+      {/* Details */}
+      <div className="border-t border-border bg-gradient-to-b from-primary/[0.045] to-primary/[0.015] p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-10">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">{isBn ? "আপনার তথ্য" : "Your details"}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            {prefill.isSignedIn ? (
+              isBn ? "আপনার অ্যাকাউন্ট থেকে তথ্য পূরণ করা হয়েছে।" : "Filled in from your account."
+            ) : (
+              <>
+                {isBn ? "অ্যাকাউন্ট আছে? " : "Have an account? "}
+                <Link
+                  href="/login?next=%2Fschedule"
+                  className="font-semibold text-primary underline-offset-4 transition-colors hover:underline"
+                >
+                  {isBn ? "সাইন ইন করে তথ্য পূরণ করুন" : "Sign in to fill this in"}
+                </Link>
+              </>
+            )}
+          </p>
+
+          <form onSubmit={handleBooking} className="mt-6 space-y-4" noValidate>
+            <Field
+              id="scheduleName"
+              label={isBn ? "নাম" : "Name"}
+              hint={
+                nameHasBlockedCharacters
+                  ? isBn
+                    ? "নামে শুধু অক্ষর ব্যবহার করুন, কোনো সংখ্যা নয়।"
+                    : "Use letters only. Numbers can't be part of a name."
+                  : undefined
+              }
+            >
+              <input
+                id="scheduleName"
+                type="text"
+                required
+                autoComplete="name"
+                value={name}
+                aria-describedby={nameHasBlockedCharacters ? "scheduleName-hint" : undefined}
+                onChange={(e) => {
+                  const typed = e.target.value;
+                  const lettersOnly = typed.replace(NAME_BLOCKED_CHARACTERS, "").replace(/^\s+/, "");
+                  setNameHasBlockedCharacters(lettersOnly !== typed.replace(/^\s+/, ""));
+                  setName(lettersOnly);
+                }}
+                placeholder={isBn ? "আব্দুর রহিম" : "Alex Morgan"}
+                className={fieldClass}
+              />
+            </Field>
+
+            <Field
+              id="scheduleEmail"
+              label={isBn ? "ইমেইল" : "Email"}
+              hint={
+                emailTouched && email.trim() && !EMAIL_PATTERN.test(email.trim())
+                  ? isBn
+                    ? "ইমেইল এই রকম হতে হবে: name@example.com"
+                    : "Enter your email like this: name@example.com"
+                  : undefined
+              }
+            >
+              <input
+                id="scheduleEmail"
+                type="email"
+                required
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                aria-invalid={emailTouched && Boolean(email.trim()) && !EMAIL_PATTERN.test(email.trim())}
+                aria-describedby="scheduleEmail-hint"
+                onChange={(e) => setEmail(e.target.value.replace(/\s/g, ""))}
+                onBlur={() => setEmailTouched(true)}
+                placeholder="name@example.com"
+                className={`${fieldClass} aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive/15`}
+              />
+            </Field>
+
+            <Field id="schedulePhone" label={isBn ? "ফোন নম্বর" : "Phone number"} optional={isBn ? "ঐচ্ছিক" : "optional"}>
+              <div className="flex rounded-lg border border-input bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary/40 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
+                <div className="relative flex shrink-0 items-center gap-1 border-r border-input pl-3.5 pr-2.5 text-sm text-foreground">
+                  <span className="tabular-nums">
+                    {phoneCountry} {bookingCountryCodes.find((item) => item.country === phoneCountry)?.code}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                   <select
-                    value={timeZone}
-                    onChange={(e) => {
-                      const nextTimeZone = e.target.value;
-                      setTimeZone(nextTimeZone);
-                      setSelectedDate(
-                        upcomingScheduleDays(new Date(), nextTimeZone, "en-US", 1)[0].iso
-                      );
-                      setSelectedSlot(null);
-                    }}
-                    aria-label={isBn ? "সময় অঞ্চল নির্বাচন করুন" : "Select timezone"}
-                    className="bg-transparent border-0 text-[11px] font-mono text-foreground focus:outline-none cursor-pointer"
+                    aria-label={isBn ? "দেশের ফোন কোড" : "Country calling code"}
+                    value={phoneCountry}
+                    onChange={(e) => setPhoneCountry(e.target.value)}
+                    className="absolute inset-0 cursor-pointer opacity-0"
                   >
-                    <option value={timeZone}>{timeZone}</option>
-                    <option value="UTC">UTC</option>
-                    <option value="Asia/Dhaka">Asia/Dhaka (GMT+6)</option>
-                    <option value="America/New_York">America/New_York (EST)</option>
-                    <option value="Europe/London">Europe/London (GMT)</option>
+                    {bookingCountryCodes.map((item) => (
+                      <option key={item.country} value={item.country}>
+                        {item.label} ({item.code})
+                      </option>
+                    ))}
                   </select>
                 </div>
+                <input
+                  id="schedulePhone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  value={phone}
+                  onChange={(e) => {
+                    // The country code already covers the leading 0 (017… becomes +880 17…).
+                    const value = e.target.value;
+                    setPhone(value.trimStart().startsWith("+") ? value : value.replace(/^[\s0]+/, ""));
+                  }}
+                  placeholder={phoneCountry === "BD" ? "1712 345678" : ""}
+                  className="min-w-0 flex-1 rounded-r-lg bg-transparent px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+                />
               </div>
+            </Field>
 
-              {/* Horizontal Scrollable Date Strip */}
-              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
-                {upcomingDays.map((day) => {
-                  const isSelected = selectedDate === day.iso;
-                  return (
-                    <button
-                      key={day.iso}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDate(day.iso);
-                        setSelectedSlot(null);
-                      }}
-                      className={`flex flex-col items-center justify-center min-w-[72px] py-3 rounded-2xl border transition-all ${
-                        isSelected
-                          ? "border-primary bg-primary text-primary-foreground shadow-md"
-                          : "border-border/70 bg-card hover:bg-muted text-foreground"
-                      }`}
-                    >
-                      <span className="text-[10px] font-semibold uppercase">{day.dayName}</span>
-                      <span className="text-lg font-extrabold">{day.dayNumber}</span>
-                      <span className="text-[10px] opacity-80">{day.monthName}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <Field id="scheduleCompany" label={isBn ? "কোম্পানি" : "Company"} optional={isBn ? "ঐচ্ছিক" : "optional"}>
+              <input
+                id="scheduleCompany"
+                type="text"
+                autoComplete="organization"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                className={fieldClass}
+              />
+            </Field>
 
-            {/* Step 3: Slots Grid */}
-            <div className="space-y-3">
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {isBn ? "৩. সময় স্লট নির্বাচন করুন" : "3. Available Time Slots"}
-              </label>
+            <Field
+              id="scheduleNotes"
+              label={isBn ? "কী নিয়ে কথা বলতে চান?" : "What would you like to discuss?"}
+              optional={isBn ? "ঐচ্ছিক" : "optional"}
+            >
+              <textarea
+                id="scheduleNotes"
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={
+                  isBn
+                    ? "প্রজেক্ট, সময়সীমা বা বর্তমান সমস্যা সংক্ষেপে লিখুন"
+                    : "Your project, timeline, or the problem you're facing"
+                }
+                className={`${fieldClass} resize-y`}
+              />
+            </Field>
 
-              {loadingSlots ? (
-                <div className="flex items-center justify-center py-12 rounded-2xl border bg-card/40">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  <span className="ml-2 text-xs text-muted-foreground font-medium">
-                    {isBn ? "স্লট অনুসন্ধান করা হচ্ছে..." : "Loading available slots..."}
-                  </span>
-                </div>
-              ) : availabilityError ? (
-                <div
-                  role="alert"
-                  className="flex flex-col items-center gap-3 p-8 text-center rounded-2xl border border-destructive/30 bg-destructive/5 text-xs text-destructive"
-                >
-                  <span>
-                    {isBn
-                      ? "সময়সূচির সেবা এখন উপলভ্য নয়। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।"
-                      : "Availability could not be loaded. Please try again shortly."}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setAvailabilityRetry((value) => value + 1)}
-                    className="rounded-xl border border-destructive/30 bg-background px-4 py-2 font-semibold text-foreground hover:bg-muted transition-colors"
-                  >
-                    {isBn ? "আবার চেষ্টা করুন" : "Try again"}
-                  </button>
-                </div>
-              ) : slots.length === 0 ? (
-                <div className="p-8 text-center rounded-2xl border bg-muted/20 text-xs text-muted-foreground">
-                  {isBn
-                    ? "এই দিনে কোনো উন্মুক্ত স্লট পাওয়া যায়নি। অন্য একটি দিন বেছে নিন।"
-                    : "No open slots found for this day. Please pick another date."}
+            <div className="rounded-xl border border-border bg-card p-4" aria-live="polite">
+              {selectedSlot ? (
+                <div key={selectedSlot.start} className="animate-in fade-in slide-in-from-left-2 duration-300 motion-reduce:animate-none">
+                  <p className="text-sm font-semibold text-foreground">
+                    {formatLongDate(selectedDate)}, {formatSlotTime(selectedSlot.start)}
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {currentMeeting?.name}, {currentMeeting?.durationMinutes} {minutesLabel}
+                  </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {slots.map((slot, index) => {
-                    const isSelected = selectedSlot?.start === slot.start;
-                    return (
-                      <button
-                        key={index}
-                        type="button"
-                        onClick={() => setSelectedSlot(slot)}
-                        className={`flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl border text-xs font-semibold transition-all ${
-                          isSelected
-                            ? "border-primary bg-primary/10 text-primary ring-2 ring-primary"
-                            : "border-border/70 bg-card hover:border-primary/40 text-foreground"
-                        }`}
-                      >
-                        <Clock className="h-3.5 w-3.5 opacity-70" />
-                        <span>{formatSlotTime(slot.start)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right Column: Contact Details & Submit */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-sm space-y-6">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary mb-1">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                  <span>{isBn ? "বুকিং বিবরণী" : "Consultation Details"}</span>
-                </div>
-                <h3 className="text-lg font-bold text-foreground">
-                  {isBn ? "যোগাযোগের তথ্য" : "Attendee Information"}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {isBn
-                    ? "মিটিং আমন্ত্রণ ও ক্যালেন্ডার লিংক এই ইমেইলে পাঠানো হবে।"
-                    : "The calendar invite and meeting details will be sent to this email."}
+                <p className="text-sm text-muted-foreground">
+                  {isBn ? "এখনো কোনো সময় বেছে নেওয়া হয়নি।" : "No time picked yet."}
                 </p>
-              </div>
-
-              {errorMsg && (
-                <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive font-medium">
-                  {errorMsg}
-                </div>
               )}
-
-              <form onSubmit={handleBooking} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label htmlFor="scheduleName" className="block text-xs font-bold text-foreground">
-                    {isBn ? "আপনার পূর্ণ নাম *" : "Your Full Name *"}
-                  </label>
-                  <input
-                    id="scheduleName"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={isBn ? "যেমন: আব্দুর রহিম" : "e.g. Alex Morgan"}
-                    className="w-full rounded-xl border bg-background px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="scheduleEmail" className="block text-xs font-bold text-foreground">
-                    {isBn ? "কাজের ইমেইল ঠিকানা *" : "Work Email Address *"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="scheduleEmail"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={isBn ? "you@company.com" : "you@company.com"}
-                      className="w-full rounded-xl border bg-background pl-9 pr-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-                    />
-                    <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="scheduleCompany" className="block text-xs font-bold text-foreground">
-                    {isBn ? "কোম্পানি / প্রতিষ্ঠান (ঐচ্ছিক)" : "Company / Organization (Optional)"}
-                  </label>
-                  <input
-                    id="scheduleCompany"
-                    type="text"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder={isBn ? "যেমন: পেস্ট্রিম লিমিটেড" : "e.g. PayStream Financial"}
-                    className="w-full rounded-xl border bg-background px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="scheduleNotes" className="block text-xs font-bold text-foreground">
-                    {isBn ? "কী বিষয়ে আলোচনা করতে চান?" : "Discussion Goals / Scope"}
-                  </label>
-                  <textarea
-                    id="scheduleNotes"
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder={
-                      isBn
-                        ? "আপনার প্রজেক্ট আইডিয়া, বর্তমান টেক স্ট্যাক বা ডেলিভারি লক্ষ্য সংক্ষেপে লিখুন..."
-                        : "Briefly describe your project scope, target timeline, or architectural requirements..."
-                    }
-                    className="w-full rounded-xl border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-y"
-                  />
-                </div>
-
-                {/* Selected Slot Summary Badge */}
-                {selectedSlot ? (
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <CalendarIcon className="h-4 w-4 text-primary" />
-                      <div>
-                        <span className="font-bold text-foreground block">
-                          {selectedDate} • {formatSlotTime(selectedSlot.start)}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          {currentMeeting?.durationMinutes} {isBn ? "মিনিট" : "min"} ({timeZone})
-                        </span>
-                      </div>
-                    </div>
-                    <Badge variant="outline" className="border-primary/40 text-primary text-[10px]">
-                      {isBn ? "নির্বাচিত" : "Selected"}
-                    </Badge>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-dashed border-border/80 p-3 text-center text-xs text-muted-foreground">
-                    {isBn ? "বুকিং সম্পন্ন করতে বাম থেকে একটি সময় স্লট নির্বাচন করুন" : "Select an available time slot on the left"}
-                  </div>
-                )}
-
-                {/* Turnstile verification */}
-                <Script
-                  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-                  strategy="afterInteractive"
-                />
-                {siteKey ? (
-                  <div className="booking-turnstile py-1">
-                    <div
-                      className="cf-turnstile"
-                      data-sitekey={siteKey}
-                      data-action="schedule_booking"
-                      data-language={locale}
-                      data-size="flexible"
-                    />
-                  </div>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={
-                    isSubmitting ||
-                    !selectedSlot ||
-                    !name.trim() ||
-                    !email.trim() ||
-                    !siteKey
-                  }
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>{isBn ? "নিশ্চিত করা হচ্ছে..." : "Confirming Schedule..."}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4" />
-                      <span>{isBn ? "মিটিং নিশ্চিত করুন" : "Confirm Consultation"}</span>
-                    </>
-                  )}
-                </button>
-              </form>
             </div>
-          </div>
+
+            {errorMsg && (
+              <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive animate-in fade-in slide-in-from-top-1 duration-200">
+                {errorMsg}
+              </p>
+            )}
+
+            {/* Turnstile verification */}
+            <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+            {siteKey ? (
+              <div className="booking-turnstile">
+                <div
+                  className="cf-turnstile"
+                  data-sitekey={siteKey}
+                  data-action="schedule_booking"
+                  data-language={locale}
+                  data-size="flexible"
+                />
+              </div>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={isSubmitting || !selectedSlot || !name.trim() || !email.trim() || !siteKey}
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:shadow-glow ${pressable} disabled:pointer-events-none disabled:opacity-45`}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  {isBn ? "বুক করা হচ্ছে…" : "Booking…"}
+                </>
+              ) : isBn ? (
+                "মিটিং বুক করুন"
+              ) : (
+                "Book this call"
+              )}
+            </button>
+          </form>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function StepHeading({ id, number, children }: { id: string; number: number; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="flex items-center gap-3 text-lg font-semibold text-foreground">
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary" aria-hidden="true">
+        {number}
+      </span>
+      {children}
+    </h2>
+  );
+}
+
+function Field({
+  id,
+  label,
+  optional,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  optional?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-medium text-foreground">
+        {label}
+        {optional && <span className="font-normal text-muted-foreground"> ({optional})</span>}
+      </label>
+      {children}
+      {hint && (
+        <p
+          id={`${id}-hint`}
+          role="status"
+          className="text-xs text-destructive animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
+        >
+          {hint}
+        </p>
       )}
     </div>
   );
