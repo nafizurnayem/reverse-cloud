@@ -23,6 +23,13 @@ readonly AI_CONTAINER="reverse-cloud-ai"
 readonly AI_CANDIDATE_CONTAINER="reverse-cloud-ai-candidate"
 readonly WEB_IMAGE_REPOSITORY="reverse-cloud-preview"
 readonly AI_IMAGE_REPOSITORY="reverse-cloud-ai"
+# One fixed image per service, overwritten by every deployment. The rollback
+# tags only exist while a deployment is in progress (or after it failed).
+readonly WEB_IMAGE="${WEB_IMAGE_REPOSITORY}:latest"
+readonly AI_IMAGE="${AI_IMAGE_REPOSITORY}:latest"
+readonly WEB_ROLLBACK_IMAGE="${WEB_IMAGE_REPOSITORY}:rollback"
+readonly AI_ROLLBACK_IMAGE="${AI_IMAGE_REPOSITORY}:rollback"
+readonly BUILD_CACHE_LIMIT="4GB"
 
 mode="${1:-deploy}"
 if [[ "$mode" != "deploy" && "$mode" != "--force" ]]; then
@@ -105,6 +112,38 @@ write_deploy_env() {
   mv "$temporary" "$DEPLOY_ENV"
 }
 
+is_running_image() {
+  local container="$1"
+  local image="$2"
+  local running wanted
+  running="$(docker inspect --format='{{.Image}}' "$container" 2>/dev/null)" || return 1
+  wanted="$(docker image inspect --format='{{.Id}}' "$image" 2>/dev/null)" || return 1
+  [[ "$running" == "$wanted" ]]
+}
+
+keep_for_rollback() {
+  local container="$1"
+  local rollback_image="$2"
+  local running
+  if running="$(docker inspect --format='{{.Image}}' "$container" 2>/dev/null)"; then
+    docker tag "$running" "$rollback_image"
+  fi
+}
+
+prune_build_leftovers() {
+  docker image prune --force >/dev/null || true
+  docker builder prune --all --force --max-used-space "$BUILD_CACHE_LIMIT" >/dev/null || true
+}
+
+remove_old_images() {
+  docker image rm "$WEB_ROLLBACK_IMAGE" "$AI_ROLLBACK_IMAGE" >/dev/null 2>&1 || true
+  # Images tagged by commit SHA were created by earlier versions of this script.
+  docker images --format '{{.Repository}}:{{.Tag}}' \
+    | grep -E "^(${WEB_IMAGE_REPOSITORY}|${AI_IMAGE_REPOSITORY}):[0-9a-f]{40}$" \
+    | xargs --no-run-if-empty docker image rm >/dev/null || true
+  prune_build_leftovers
+}
+
 mkdir -p "$STATE_DIR"
 exec 9>"$LOCK_FILE"
 if ! flock --nonblock 9; then
@@ -151,17 +190,14 @@ if [[ ! "$target_sha" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
-web_image="${WEB_IMAGE_REPOSITORY}:${target_sha}"
-ai_image="${AI_IMAGE_REPOSITORY}:${target_sha}"
 deployed_sha=""
 if [[ -r "$STATE_FILE" ]]; then
   deployed_sha="$(tr -d '[:space:]' < "$STATE_FILE")"
 fi
-live_web_image="$(docker inspect --format='{{.Config.Image}}' "$WEB_CONTAINER" 2>/dev/null || true)"
-live_ai_image="$(docker inspect --format='{{.Config.Image}}' "$AI_CONTAINER" 2>/dev/null || true)"
 
-if [[ "$mode" != "--force" && "$target_sha" == "$deployed_sha" \
-  && "$live_web_image" == "$web_image" && "$live_ai_image" == "$ai_image" ]] \
+if [[ "$mode" != "--force" && "$target_sha" == "$deployed_sha" ]] \
+  && is_running_image "$WEB_CONTAINER" "$WEB_IMAGE" \
+  && is_running_image "$AI_CONTAINER" "$AI_IMAGE" \
   && wait_for_health 3000 && wait_for_ai_health 8000; then
   exit 0
 fi
@@ -175,23 +211,27 @@ git -C "$REPOSITORY_DIR" checkout --force --detach "$target_sha"
 install -m 0644 "${REPOSITORY_DIR}/ops/hosting/docker-compose.yml" "$COMPOSE_FILE"
 install -m 0755 "${REPOSITORY_DIR}/ops/hosting/deploy.sh" "${HOSTING_ROOT}/deploy.sh"
 
+keep_for_rollback "$WEB_CONTAINER" "$WEB_ROLLBACK_IMAGE"
+keep_for_rollback "$AI_CONTAINER" "$AI_ROLLBACK_IMAGE"
+prune_build_leftovers
+
 web_build_options=(
   --secret "id=web_env,src=${WEB_ENV}"
   --file "${REPOSITORY_DIR}/Dockerfile.preview"
-  --tag "$web_image"
+  --tag "$WEB_IMAGE"
 )
 ai_build_options=(
   --file "${REPOSITORY_DIR}/Dockerfile.ai"
-  --tag "$ai_image"
+  --tag "$AI_IMAGE"
 )
 if [[ "$mode" == "--force" ]]; then
   web_build_options+=(--no-cache)
   ai_build_options+=(--no-cache)
 fi
 
-log "Building ${web_image}"
+log "Building ${WEB_IMAGE} from ${target_sha}"
 DOCKER_BUILDKIT=1 docker build "${web_build_options[@]}" "$REPOSITORY_DIR"
-log "Building ${ai_image}"
+log "Building ${AI_IMAGE} from ${target_sha}"
 DOCKER_BUILDKIT=1 docker build "${ai_build_options[@]}" "$REPOSITORY_DIR"
 
 compose up --detach ollama
@@ -209,7 +249,7 @@ docker run --detach \
   --env OLLAMA_URL=http://127.0.0.1:11434 \
   --env OLLAMA_MODEL=llama3.2:1b \
   --env OLLAMA_EMBEDDING_MODEL=qwen3-embedding:0.6b \
-  "$ai_image" \
+  "$AI_IMAGE" \
   python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --proxy-headers >/dev/null
 
 if ! wait_for_ai_health 8001; then
@@ -238,7 +278,7 @@ docker run --detach \
   --env LOCAL_OLLAMA_PREVIEW=false \
   --env AI_SERVICE_URL=http://127.0.0.1:8001 \
   --env "TRUSTED_PUBLIC_ORIGINS=${public_origin}" \
-  "$web_image" \
+  "$WEB_IMAGE" \
   pnpm --filter @reverse-cloud/web exec next start -H localhost -p 3001 >/dev/null
 
 if ! wait_for_health 3001; then
@@ -249,13 +289,14 @@ fi
 cleanup_candidate
 
 previous_env="${STATE_DIR}/deploy.env.rollback"
-if [[ -r "$DEPLOY_ENV" ]]; then
-  cp "$DEPLOY_ENV" "$previous_env"
+if docker image inspect "$WEB_ROLLBACK_IMAGE" "$AI_ROLLBACK_IMAGE" >/dev/null 2>&1; then
+  printf 'WEB_IMAGE=%s\nAI_IMAGE=%s\nPUBLIC_ORIGIN=%s\n' \
+    "$WEB_ROLLBACK_IMAGE" "$AI_ROLLBACK_IMAGE" "$public_origin" > "$previous_env"
 else
   rm -f "$previous_env"
 fi
 
-write_deploy_env "$web_image" "$ai_image" "$public_origin"
+write_deploy_env "$WEB_IMAGE" "$AI_IMAGE" "$public_origin"
 log "Starting AI service for ${target_sha} on port 8000"
 if ! compose up --detach --no-deps --force-recreate ai || ! wait_for_ai_health 8000; then
   docker logs --tail 100 "$AI_CONTAINER" || true
@@ -295,4 +336,5 @@ state_tmp="${STATE_FILE}.tmp"
 printf '%s\n' "$target_sha" > "$state_tmp"
 mv "$state_tmp" "$STATE_FILE"
 rm -f "$previous_env"
+remove_old_images
 log "Deployment succeeded for ${target_sha}"
