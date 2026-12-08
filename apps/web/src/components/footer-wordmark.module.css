@@ -1,0 +1,32 @@
+/* From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/quick-chicken-50
+MIT License, Copyright (c) satyamchaudharydev (satyam) */
+.link {
+  --animation-color: #37ff8b;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  color: transparent;
+  text-decoration: none;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.6);
+}
+
+.actualText {
+  display: block;
+}
+
+.hoverText {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 0;
+  overflow: hidden;
+  color: var(--animation-color);
+  border-right: 6px solid var(--animation-color);
+  transition: width 0.5s;
+  -webkit-text-stroke: 1px var(--animation-color);
+}
+
+.link:is(:hover, :focus-visible) .hoverText {
+  width: 100%;
+  filter: drop-shadow(0 0 23px var(--animation-color));
+}
