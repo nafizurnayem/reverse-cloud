@@ -46,9 +46,10 @@ The Ollama model is stored in the external Docker volume
 - The router requires no port forwarding. Cloudflare is the only public entry
   point.
 
-The Compose file pins the Ollama and Cloudflared image digests. The web image
-is tagged with the full GitHub commit SHA, for example
-`reverse-cloud-preview:8c74084...`.
+The Compose file pins the Ollama and Cloudflared image digests. The web and AI
+services each have one image (`reverse-cloud-preview:latest` and
+`reverse-cloud-ai:latest`) that every deployment overwrites. Old images are
+removed after a successful deployment.
 
 ## Connect and check
 
@@ -70,8 +71,7 @@ docker exec reverse-cloud-ollama ollama list
 docker logs --tail 60 reverse-cloud-tunnel
 ```
 
-The state SHA, GitHub `Dev` SHA, checkout SHA, and live image tag should be
-identical. Keep the laptop powered, awake, and connected to the router.
+The state SHA, GitHub `Dev` SHA, and checkout SHA should be identical. Keep the laptop powered, awake, and connected to the router.
 
 ## Automatic updates from GitHub Dev
 

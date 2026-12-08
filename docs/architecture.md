@@ -82,7 +82,7 @@ reverse-cloud/
 
 ## Deployment boundaries
 
-`ops/hosting/deploy.sh` builds commit-tagged web and AI images, starts candidate
+`ops/hosting/deploy.sh` builds one web and one AI image (`:latest`), starts candidate
 containers on separate ports, checks health, synchronizes AI knowledge, and
 then replaces live containers. Docker Compose restarts services automatically.
 Two tunnel connectors use different transports to reduce Cloudflare connector
