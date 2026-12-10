@@ -1,22 +1,11 @@
-/* From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/terrible-mule-36
-MIT License, Copyright (c) dexter-st */
 .wrapper { position:relative; margin-top:24px; min-width:0; }
 .label { display:block; font-size:14px; font-weight:600; margin-bottom:14px; }
-.button { position:relative; display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; border:0; background:none; color:#fff; cursor:pointer; filter:drop-shadow(0 6px 2px #0005) drop-shadow(0 14px 4px #0003); }
-.frame { position:absolute; inset:0; border:1px solid #ffffff45; background:#b5faff31; box-shadow:inset 0 1px 4px 1px #fff5; animation:frame-half .5s forwards; }
-.frame span { position:absolute; width:8px; height:8px; border:1px solid #ffffff80; border-radius:25%; background:radial-gradient(circle at 50% 120%, #0005, #fff); }
-.frame span:nth-child(1) { top:-4px; left:-4px; }
-.frame span:nth-child(2) { top:-4px; right:-4px; }
-.frame span:nth-child(3) { bottom:-4px; left:-4px; }
-.frame span:nth-child(4) { bottom:-4px; right:-4px; }
-.textBox { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; animation:frame-half .5s forwards; }
-.textBox::after { content:""; position:absolute; inset:8px; background:repeating-linear-gradient(45deg,#3f87a6,#ebf8e1 15%,#fff 20%); background-size:440%; mix-blend-mode:hard-light; opacity:.1; transition:background-size .4s ease-in; }
-.text { position:relative; z-index:1; font-size:13px; white-space:nowrap; text-shadow:0 -1px 1px #ffffff60,0 2px 1px #0005; }
+.button { display:inline-flex; align-items:center; gap:10px; max-width:100%; min-height:40px; padding:0 6px 0 16px; border:1px solid #b00035; border-radius:999px; background:#b00035; color:#fff; cursor:pointer; transition:background-color .2s ease, border-color .2s ease, transform .15s ease; }
+.text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; }
+.icon { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:999px; background:#fff; color:#b00035; transition:background-color .2s ease, color .2s ease; }
+.button:hover, .button:focus-visible { background:#8f002b; border-color:#8f002b; }
+.button:active { transform:scale(.97); }
+.button:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+.copied .icon { background:#1c1c1c; color:#fff; }
 .hint { display:block; margin-top:10px; color:#bfc5c1; font-size:12px; font-style:italic; }
-.button:hover .frame,.button:hover .textBox,.button:focus-visible .frame,.button:focus-visible .textBox { animation:frame 1s ease; }
-.button:hover .textBox::after,.button:focus-visible .textBox::after { background-size:700%; }
-.button:active .textBox { filter:contrast(1.4) brightness(1.4); }
-.button:focus-visible { outline:2px solid #fff; outline-offset:5px; }
-@keyframes frame-half { from { inset:0 50%; } to { inset:0; } }
-@keyframes frame { 50% { inset:0 50%; } }
-@media (prefers-reduced-motion:reduce) { .frame,.textBox,.button:hover .frame,.button:hover .textBox,.button:focus-visible .frame,.button:focus-visible .textBox { animation:none; } .textBox::after { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .button, .icon { transition:none; } .button:active { transform:none; } }

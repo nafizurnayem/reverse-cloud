@@ -1,32 +1,97 @@
-/* From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/quick-chicken-50
-MIT License, Copyright (c) satyamchaudharydev (satyam) */
+@property --r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .link {
-  --animation-color: #37ff8b;
+  --glow-color: #37ff8b;
   position: relative;
   display: inline-block;
   max-width: 100%;
-  color: transparent;
   text-decoration: none;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.6);
 }
 
-.actualText {
+.text {
+  position: relative;
   display: block;
+  font-kerning: none; /* keeps the outline and the per-letter glow layer at identical positions */
 }
 
-.hoverText {
+/* Invisible copy of the word laid over the outline: one hover target and glow layer per letter. */
+.letters {
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
-  width: 0;
-  overflow: hidden;
-  color: var(--animation-color);
-  border-right: 6px solid var(--animation-color);
-  transition: width 0.5s;
-  -webkit-text-stroke: 1px var(--animation-color);
+  color: transparent;
 }
 
-.link:is(:hover, :focus-visible) .hoverText {
-  width: 100%;
-  filter: drop-shadow(0 0 23px var(--animation-color));
+.letter {
+  position: relative;
+  display: inline-block;
+}
+
+/* The whole word is filled, then the SVG filter keeps only a thin ring around its outer shape,
+   so overlapping pieces inside and between glyphs don't draw extra lines (text-stroke would). */
+.base {
+  display: block;
+  color: #fff;
+  opacity: 0.6;
+  filter: url(#rc-wordmark-outline);
+}
+
+/* Green copy of the letter, revealed by a circle that grows from the cursor's entry point. */
+.glow {
+  --r: 0px;
+  position: absolute;
+  top: -0.2em;
+  left: -0.2em;
+  padding: 0.2em;
+  pointer-events: none;
+  color: var(--glow-color);
+  filter: url(#rc-wordmark-outline-glow) drop-shadow(0 0 3px var(--glow-color)) drop-shadow(0 0 8px rgba(55, 255, 139, 0.55));
+  -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 var(--r), transparent calc(var(--r) + 24px));
+  mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 var(--r), transparent calc(var(--r) + 24px));
+  opacity: 0;
+  transition: opacity 0.4s ease, --r 0s linear 0.4s;
+}
+
+.glow.active {
+  --r: var(--full, 400px);
+  opacity: 1;
+  transition: opacity 0.3s ease, --r 2.5s ease-out;
+}
+
+/* Touch-screen wave: each letter lights from its left edge, holds, then fades,
+   staggered left to right and repeating. Softer mask edge for a smoother reveal. */
+.glow.sweep {
+  -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 var(--r), transparent calc(var(--r) + 60px));
+  mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #000 var(--r), transparent calc(var(--r) + 60px));
+  animation: glow-wave 4.5s cubic-bezier(0.45, 0, 0.55, 1) var(--delay, 0s) infinite both;
+}
+
+@keyframes glow-wave {
+  0% { --r: 0px; opacity: 0; }
+  12% { opacity: 1; }
+  40% { --r: var(--full, 400px); opacity: 1; }
+  62% { --r: var(--full, 400px); opacity: 1; }
+  85% { --r: var(--full, 400px); opacity: 0; }
+  100% { --r: 0px; opacity: 0; }
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--glow-color);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .glow.active {
+    transition: none;
+  }
+
+  .glow.sweep {
+    animation: none;
+    --r: var(--full, 400px);
+    opacity: 1;
+  }
 }
