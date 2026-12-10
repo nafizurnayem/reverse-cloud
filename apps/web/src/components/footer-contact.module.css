@@ -1,31 +1,30 @@
-/* From Uiverse.io by 0x-Sarthak - https://uiverse.io/0x-Sarthak/hungry-penguin-30
-MIT License, Copyright (c) 0x-Sarthak (SARTHAK AHUJA ) */
 .cta {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 11.5px 18px;
-  border: 3px solid #552da8;
+  padding: 11.5px 22px;
+  border: 3px solid #b00035;
   border-radius: 50px;
-  background: #552da8;
+  background: #b00035;
   text-decoration: none;
-  transition: all 0.2s ease;
   isolation: isolate;
+  animation: cta-pulse 2.4s ease-out infinite;
 }
 
-.cta::before {
+.cta::before,
+.cta::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
+  inset: -3px;
   z-index: -1;
-  display: block;
-  width: 45px;
-  height: 45px;
   border-radius: 50px;
-  background: white;
-  transition: all 0.8s ease;
+  border: 2px solid #b00035;
+  opacity: 0;
+  pointer-events: none;
+  animation: cta-ripple 2.4s ease-out infinite;
 }
+
+.cta::after { animation-delay: 1.2s; }
 
 .cta span {
   position: relative;
@@ -44,28 +43,43 @@ MIT License, Copyright (c) 0x-Sarthak (SARTHAK AHUJA ) */
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transform: translateX(-5px);
-  transition: all 0.5s ease;
+  animation: cta-arrow 2.4s ease-in-out infinite;
 }
 
-.cta:is(:hover, :focus-visible)::before { width: 100%; background: #1c1c1c; }
-.cta:is(:hover, :focus-visible) svg { transform: translateX(0); transition: all 2s ease; }
-.cta:active { transform: scale(0.95); transition: all 2s ease; }
 .cta:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+
+@keyframes cta-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(176, 0, 53, 0.55); }
+  15% { transform: scale(1.04); }
+  30% { transform: scale(1); }
+  70% { box-shadow: 0 0 0 14px rgba(176, 0, 53, 0); }
+}
+
+@keyframes cta-ripple {
+  0% { opacity: 0.8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35, 1.7); }
+}
+
+@keyframes cta-arrow {
+  0%, 40%, 100% { transform: translateX(0); }
+  20% { transform: translateX(5px); }
+}
 
 /* From Uiverse.io by doniaskima - https://uiverse.io/doniaskima/old-catfish-59
 MIT License, Copyright (c) doniaskima (doniaskima) */
 .booking, .booking *, .booking::before, .booking::after { box-sizing: border-box; }
-.booking { position: relative; margin: 0; padding: 1rem 2rem; border: 1px solid #fff; background: #000; color: #fff; cursor: pointer; font: 900 100%/1.5 ui-sans-serif,system-ui,sans-serif; text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.booking { position: relative; margin: 0; padding: 1rem 2rem; border: 1px solid #b00035; background: #b00035; color: #fff; cursor: pointer; font: 900 100%/1.5 ui-sans-serif,system-ui,sans-serif; text-transform: uppercase; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .booking::before { --progress: 100%; content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(100% 0,var(--progress) var(--progress),0 100%,100% 100%); transition: clip-path .2s ease; }
 .booking:hover::before, .booking:focus-visible::before { --progress: 0%; }
 .textContainer { position: relative; display: block; overflow: hidden; }
-.text { position: relative; display: block; font-weight: 900; mix-blend-mode: difference; }
+.text { position: relative; display: block; font-weight: 900; color: #fff; transition: color .2s ease; }
+.booking:hover .text, .booking:focus-visible .text { color: #b00035; }
 .booking:hover .text, .booking:focus-visible .text { animation: booking-text-shift .3s ease forwards; }
 .booking:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 @keyframes booking-text-shift { 0% { transform:translateY(0) } 50% { transform:translateY(80%) } 51% { transform:translateY(-80%) } to { transform:translateY(0) } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cta, .cta::before, .cta svg, .booking::before { transition: none !important; }
+  .cta, .cta::before, .cta::after, .cta svg { animation: none !important; }
+  .booking::before { transition: none !important; }
   .booking:hover .text, .booking:focus-visible .text { animation: none; }
 }

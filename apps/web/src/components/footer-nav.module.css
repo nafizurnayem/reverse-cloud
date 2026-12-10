@@ -2,32 +2,23 @@
 MIT License, Copyright (c) ZacharyCrespin (Zachary Crespin) */
 :global(.footer-grid nav) .link {
   display: block;
-  width: max-content;
-  max-width: calc(100% - 18px);
+  width: 100%;
+  max-width: 100%;
   margin: 0 18px 22px 0;
-  padding: 1ch 2ch;
+  padding: 0;
   border: none;
-  border-radius: 2px;
-  background-color: hsl(0, 0%, 50%);
-  color: #fff;
+  border-radius: 0;
+  background-color: transparent;
+  color: #b00035;
   font-size: 17px;
   line-height: normal;
   cursor: pointer;
   box-shadow: none;
-  transition: all 0.5s;
+  transition: none;
 }
 
 :global(.footer-grid nav) .link:is(:hover, :focus-visible) {
-  background-color: white;
-  color: #000;
-  box-shadow:
-    2px 2px 0 hsl(0, 0%, 90%),
-    4px 4px 0 hsl(0, 0%, 80%),
-    6px 6px 0 hsl(0, 0%, 70%),
-    8px 8px 0 hsl(0, 0%, 60%),
-    10px 10px 0 hsl(0, 0%, 50%),
-    12px 12px 0 hsl(0, 0%, 40%),
-    14px 14px 0 hsl(0, 0%, 30%),
-    16px 16px 0 hsl(0, 0%, 20%),
-    18px 18px 0 hsl(0, 0%, 10%);
+  background-color: transparent;
+  color: #b00035;
+  box-shadow: none;
 }
