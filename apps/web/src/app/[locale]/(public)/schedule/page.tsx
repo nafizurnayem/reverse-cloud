@@ -49,13 +49,6 @@ export default async function SchedulePage({ params }: Props) {
 
   return (
     <div data-schedule-page="true" className="container mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-      <div className="schedule-aurora" aria-hidden="true">
-        <span className="schedule-aurora-blush" />
-        <span className="schedule-aurora-sky" />
-        <span className="schedule-aurora-lilac" />
-        <span className="schedule-aurora-mint" />
-      </div>
-
       {/* Full-width stage, like the home page hero: the dots scatter away from the mouse. */}
       <section className="relative mx-[calc(50%-50vw)] -mt-[calc(100px+3.5rem)] px-[calc(50vw-50%)] pb-12 pt-[calc(100px+3.5rem)] sm:-mt-[calc(100px+5rem)] sm:pb-16 sm:pt-[calc(100px+5rem)]">
         <HeroDotField />

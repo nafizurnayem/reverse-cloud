@@ -7,6 +7,8 @@ type CardFrame = { transform: string; opacity: string };
 
 export function StudioReviewCarousel({ reviews, locale }: { reviews: PublicReviewItem[]; locale: string }) {
   const [position, setPosition] = useState(0);
+  // Hold the auto-advance while someone is pointing at a card to read it.
+  const [paused, setPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const previousFrames = useRef<Map<string, CardFrame>>(new Map());
   const animations = useRef<Animation[]>([]);
@@ -51,10 +53,10 @@ export function StudioReviewCarousel({ reviews, locale }: { reviews: PublicRevie
   }, [position]);
 
   useEffect(() => {
-    if (count < 2) return;
+    if (count < 2 || paused) return;
     const timer = window.setTimeout(() => moveBy(1), 5000);
     return () => window.clearTimeout(timer);
-  }, [count, moveBy, position]);
+  }, [count, moveBy, position, paused]);
 
   if (count === 0) return null;
 
@@ -73,7 +75,13 @@ export function StudioReviewCarousel({ reviews, locale }: { reviews: PublicRevie
 
   return (
     <div className="studio-review-carousel" aria-roledescription="carousel" aria-label={locale === "bn" ? "ক্লায়েন্ট রিভিউ" : "Client reviews"}>
-      <div className="studio-review-track" data-count={count} ref={trackRef}>
+      <div
+        className="studio-review-track"
+        data-count={count}
+        ref={trackRef}
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") setPaused(true); }}
+        onPointerLeave={() => setPaused(false)}
+      >
         {slots.map((slot) => {
           const offset = slot - position;
           const depth = Math.min(Math.abs(offset), 3);
@@ -87,15 +95,29 @@ export function StudioReviewCarousel({ reviews, locale }: { reviews: PublicRevie
               style={{ "--review-offset": `${offset * 105}%` } as CSSProperties}
               key={slot}
               aria-hidden={offset !== 0}
+              // A side card brings itself to the middle when clicked.
+              onClick={depth === 1 ? () => moveBy(offset) : undefined}
             >
-              <span className="studio-review-quote" aria-hidden="true">“</span>
               <span className="studio-review-avatar" aria-hidden="true">{initials}</span>
               <blockquote>{review.body}</blockquote>
-              <div className="studio-review-stars" aria-label={offset === 0 ? `${review.rating} out of 5 stars` : undefined}>{"★".repeat(review.rating)}</div>
               <figcaption>
                 <strong>{review.reviewer_name}</strong>
                 {review.reviewer_title && <span>{review.reviewer_title}</span>}
               </figcaption>
+              <div
+                className="studio-review-stars"
+                role="img"
+                aria-label={locale === "bn" ? `৫-এর মধ্যে ${review.rating}` : `${review.rating} out of 5 stars`}
+              >
+                {Array.from({ length: 5 }, (_, star) => (
+                  <span
+                    key={star}
+                    className={star < review.rating ? "is-filled" : undefined}
+                    style={{ "--star": star } as CSSProperties}
+                    aria-hidden="true"
+                  >★</span>
+                ))}
+              </div>
             </figure>
           );
         })}
