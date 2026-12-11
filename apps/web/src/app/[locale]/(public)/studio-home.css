@@ -188,8 +188,9 @@ header.studio-nav[data-reel] :is(.studio-brand, .studio-nav-links, .services-nav
 .studio-stage {
   --reel-progress: 0;
   --reel-inset: max(12%, calc((100% - 70rem) / 2));
-  --reel-top: 57%;
-  --reel-bottom: 8%;
+  --reel-top: 65%;
+  /* The closed reel card rests on the bottom edge of the screen. */
+  --reel-bottom: 0%;
   position: sticky;
   top: 0;
   height: 100svh;
@@ -278,7 +279,7 @@ header.studio-nav[data-reel] :is(.studio-brand, .studio-nav-links, .services-nav
     calc(var(--reel-inset) * (1 - var(--reel-progress)))
     calc(var(--reel-bottom) * (1 - var(--reel-progress)));
   overflow: hidden;
-  border-radius: calc(1rem * (1 - var(--reel-progress)));
+  border-radius: calc(1rem * (1 - var(--reel-progress))) calc(1rem * (1 - var(--reel-progress))) 0 0;
   background: #071518;
   box-shadow: 0 1rem 3rem rgb(12 28 30 / 0.15);
 }
@@ -1013,7 +1014,7 @@ html:lang(bn) .studio-hero-copy h1 {
 
   .studio-stage {
     --reel-inset: 5%;
-    --reel-top: 60%;
+    --reel-top: 68%;
   }
 
   .studio-hero-copy {
@@ -1080,7 +1081,7 @@ html:lang(bn) .studio-hero-copy h1 {
 
 @media (max-height: 43rem) {
   .studio-stage {
-    --reel-top: 61%;
+    --reel-top: 69%;
   }
 
   .studio-hero-copy {
@@ -1098,7 +1099,7 @@ html:lang(bn) .studio-hero-copy h1 {
 
 @media (max-height: 29rem) {
   .studio-stage {
-    --reel-top: 62%;
+    --reel-top: 70%;
   }
 
   .studio-hero-copy {
@@ -1165,7 +1166,7 @@ html:lang(bn) .studio-hero-copy h1 {
 /* Short phones (iPhone SE and smaller): tighten the hero copy so both
    buttons stay clear of the reel card below. */
 @media (max-width: 40rem) and (max-height: 37rem) {
-  .studio-stage { --reel-top: 65%; }
+  .studio-stage { --reel-top: 73%; }
   .studio-hero-copy p { margin-top: 0.4rem; font-size: 0.9rem; }
   .studio-hero-actions { gap: 0.5rem; margin-top: 0.9rem; }
   .studio-hero-cta { min-height: 2.5rem; padding-block: 0.55rem; }
