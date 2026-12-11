@@ -3,10 +3,10 @@
 .hero {position:relative;isolation:isolate;overflow:hidden;padding:64px 0 80px;background:linear-gradient(180deg,#fdf7f9 0%,#fbfafd 45%,#f5f8fb 100%);}
 .aurora {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
 .aurora > span {position:absolute;width:max(60vw,34rem);aspect-ratio:1;border-radius:9999px;will-change:transform;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;}
-.blush {top:-40%;right:-14%;background:radial-gradient(circle,hsl(342 100% 88% / .6) 0%,transparent 65%);animation-name:drift-blush;animation-duration:18s;}
-.sky {top:-45%;left:-18%;background:radial-gradient(circle,hsl(218 100% 89% / .75) 0%,transparent 65%);animation-name:drift-sky;animation-duration:22s;}
-.lilac {top:10%;left:18%;background:radial-gradient(circle,hsl(262 85% 92% / .7) 0%,transparent 65%);animation-name:drift-lilac;animation-duration:24s;}
-.mint {bottom:-55%;right:-10%;background:radial-gradient(circle,hsl(158 50% 86% / .6) 0%,transparent 65%);animation-name:drift-mint;animation-duration:16s;}
+.blush {top:-40%;right:-14%;background:radial-gradient(circle,hsl(342 100% 88% / .6) 0%,transparent 65%);animation-name:drift-blush;animation-duration:8s;}
+.sky {top:-45%;left:-18%;background:radial-gradient(circle,hsl(218 100% 89% / .75) 0%,transparent 65%);animation-name:drift-sky;animation-duration:10s;}
+.lilac {top:10%;left:18%;background:radial-gradient(circle,hsl(262 85% 92% / .7) 0%,transparent 65%);animation-name:drift-lilac;animation-duration:11s;}
+.mint {bottom:-55%;right:-10%;background:radial-gradient(circle,hsl(158 50% 86% / .6) 0%,transparent 65%);animation-name:drift-mint;animation-duration:7s;}
 @keyframes drift-blush {0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-14vw,10vh,0) scale(1.15)}100%{transform:translate3d(-4vw,22vh,0) scale(.95)}}
 @keyframes drift-sky {0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(16vw,14vh,0) scale(.9)}100%{transform:translate3d(6vw,28vh,0) scale(1.1)}}
 @keyframes drift-lilac {0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(22vw,-12vh,0) scale(1.2)}100%{transform:translate3d(-10vw,6vh,0) scale(.9)}}
