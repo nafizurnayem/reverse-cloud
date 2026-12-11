@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   CalendarDays,
   CheckCircle2,
   Clock3,
@@ -132,56 +130,51 @@ export function PaymentsView({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 rounded-[1.75rem] bg-[#f1f5f7] p-4 text-slate-900 sm:p-7">
       {/* Header */}
-      <div className="border-b pb-6 space-y-3">
-        <Link
-          href="/portal"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>{labels.back}</span>
-        </Link>
+      <div className="space-y-4 rounded-3xl bg-[#122e36] p-6 text-white sm:p-8">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             {labels.title}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
             {labels.description}
           </p>
         </div>
       </div>
 
       {/* Totals Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4">
         {totals.map((t) => (
           <div
             key={t.currency}
-            className="rounded-2xl border bg-card p-5 shadow-sm text-card-foreground space-y-4"
+            className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-white p-5 text-slate-900 shadow-sm sm:p-6"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 {t.currency} {isBn ? "মুদ্রা" : "Summary"}
               </span>
-              <CreditCard className="h-4 w-4 text-primary" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eaf4f1] text-[#17645b]">
+                <CreditCard className="h-4 w-4" />
+              </span>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between items-center py-1">
-                <span className="text-muted-foreground">{labels.scheduled}</span>
-                <strong className="font-mono text-sm text-foreground">
+            <div className="grid gap-4 text-xs sm:grid-cols-3">
+              <div className="space-y-2 rounded-xl bg-slate-50 p-4">
+                <span className="text-slate-500">{labels.scheduled}</span>
+                <strong className="block break-words text-xl font-semibold tabular-nums text-slate-900">
                   {formatMoney(t.scheduled, t.currency, locale)}
                 </strong>
               </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-muted-foreground">{labels.received}</span>
-                <strong className="font-mono text-sm text-emerald-600 dark:text-emerald-400">
+              <div className="space-y-2 rounded-xl bg-slate-50 p-4">
+                <span className="text-slate-500">{labels.received}</span>
+                <strong className="block break-words text-xl font-semibold tabular-nums text-[#17645b]">
                   {formatMoney(t.received, t.currency, locale)}
                 </strong>
               </div>
-              <div className="flex justify-between items-center border-t pt-2">
-                <span className="font-semibold text-foreground">{labels.outstanding}</span>
-                <strong className="font-mono text-sm font-bold text-foreground">
+              <div className="space-y-2 rounded-xl bg-[#eaf4f1] p-4">
+                <span className="font-semibold text-slate-900">{labels.outstanding}</span>
+                <strong className="block break-words text-xl font-semibold tabular-nums text-[#17645b]">
                   {formatMoney(t.outstanding, t.currency, locale)}
                 </strong>
               </div>
@@ -204,32 +197,32 @@ export function PaymentsView({
             return (
               <article
                 key={item.id}
-                className="rounded-2xl border bg-card p-5 sm:p-6 shadow-sm text-card-foreground space-y-5 hover:border-primary/30 transition-colors"
+                className="space-y-5 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm transition-colors hover:border-teal-300 sm:p-6"
               >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#17645b]">
                       {item.project_title}
                     </span>
-                    <h2 className="mt-1 text-base font-bold text-foreground">
+                    <h2 className="mt-1 text-base font-bold tracking-tight text-slate-900">
                       {item.title}
                     </h2>
                     {item.description && (
-                      <p className="mt-1 text-xs text-muted-foreground max-w-2xl leading-relaxed">
+                      <p className="mt-1 text-xs text-slate-500 max-w-2xl leading-relaxed">
                         {item.description}
                       </p>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 self-start shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:shrink-0">
                     <span
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${
                         isPaid
                           ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                           : item.status === "overdue"
-                          ? "bg-red-500/10 text-red-700 dark:text-red-400"
+                          ? "bg-orange-50 text-orange-800"
                           : item.status === "cancelled"
-                          ? "bg-muted text-muted-foreground"
+                          ? "bg-slate-100 text-slate-500"
                           : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                       }`}
                     >
@@ -239,9 +232,9 @@ export function PaymentsView({
                     <button
                       type="button"
                       onClick={() => handleOpenInvoice(item)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1 text-xs font-semibold text-foreground hover:bg-muted hover:text-primary transition-colors shadow-sm"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-teal-200 bg-[#eaf4f1] px-4 text-xs font-semibold text-[#17645b] shadow-sm transition-colors hover:bg-[#17645b] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
                     >
-                      <FileText className="h-3.5 w-3.5 text-primary" />
+                      <FileText className="h-3.5 w-3.5 text-[#17645b]" />
                       <span>{labels.invoice}</span>
                     </button>
 
@@ -249,7 +242,7 @@ export function PaymentsView({
                       href={`/api/invoices/${item.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border bg-background p-1.5 text-xs text-muted-foreground hover:text-primary hover:bg-muted transition-colors shadow-sm"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-teal-200 hover:bg-teal-50 hover:text-[#17645b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
                       title={labels.downloadInvoice}
                       aria-label={labels.downloadInvoice}
                     >
@@ -259,36 +252,36 @@ export function PaymentsView({
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl bg-muted/40 p-3">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground">
+                  <div className="rounded-xl border border-slate-200 bg-[#f5f8f9] p-3.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       {labels.amountDue}
                     </span>
-                    <strong className="mt-1 block font-mono text-sm text-foreground">
+                    <strong className="mt-1 block font-mono text-sm tabular-nums text-slate-900">
                       {formatMoney(Number(item.amount_due), item.currency, locale)}
                     </strong>
                   </div>
 
-                  <div className="rounded-xl bg-muted/40 p-3">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground">
+                  <div className="rounded-xl border border-slate-200 bg-[#f5f8f9] p-3.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       {labels.amountReceived}
                     </span>
                     <strong
                       className={`mt-1 block font-mono text-sm ${
                         received > 0
                           ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-muted-foreground"
+                          : "text-slate-500"
                       }`}
                     >
                       {formatMoney(received, item.currency, locale)}
                     </strong>
                   </div>
 
-                  <div className="rounded-xl bg-muted/40 p-3">
-                    <span className="text-[10px] uppercase font-semibold text-muted-foreground">
+                  <div className="rounded-xl border border-slate-200 bg-[#f5f8f9] p-3.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       {labels.dueDate}
                     </span>
-                    <strong className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
-                      <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+                    <strong className="mt-1 flex items-center gap-1.5 text-sm text-slate-900">
+                      <CalendarDays className="h-3.5 w-3.5 text-slate-500" />
                       {item.due_on
                         ? dateFormatter.format(new Date(`${item.due_on}T00:00:00`))
                         : labels.notSet}
@@ -298,7 +291,7 @@ export function PaymentsView({
 
                 {receipts.length > 0 && (
                   <div className="border-t pt-4">
-                    <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                       <span>{labels.receipts}</span>
                     </h3>
@@ -306,15 +299,15 @@ export function PaymentsView({
                       {receipts.map((rec) => (
                         <div
                           key={rec.id}
-                          className="flex flex-col gap-1 rounded-xl border bg-background/50 p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                          className="flex flex-col gap-1 rounded-xl border bg-slate-50 p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
                         >
-                          <span className="flex items-center gap-1.5 text-muted-foreground">
+                          <span className="flex items-center gap-1.5 text-slate-500">
                             <Clock3 className="h-3.5 w-3.5" />
                             {dateFormatter.format(new Date(rec.paid_at))}
                             {rec.reference ? ` · Ref: ${rec.reference}` : ""}
                             {rec.method ? ` (${rec.method})` : ""}
                           </span>
-                          <strong className="font-mono text-foreground font-semibold">
+                          <strong className="font-mono text-slate-900 font-semibold">
                             {formatMoney(Number(rec.amount_paid), rec.currency, locale)}
                           </strong>
                         </div>
@@ -327,12 +320,14 @@ export function PaymentsView({
           })}
         </div>
       ) : (
-        <div className="rounded-2xl border bg-card p-12 text-center space-y-3">
-          <CreditCard className="mx-auto h-10 w-10 text-muted-foreground/60" />
-          <h2 className="text-base font-bold text-foreground">
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-white p-10 text-center sm:p-12">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf4f1] text-[#17645b]">
+            <CreditCard className="h-6 w-6" />
+          </span>
+          <h2 className="text-base font-bold text-slate-900">
             {labels.emptyTitle}
           </h2>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {labels.emptyDescription}
           </p>
         </div>

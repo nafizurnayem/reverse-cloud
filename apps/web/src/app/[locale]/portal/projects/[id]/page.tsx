@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { fetchClientProjectById, fetchProjectReview } from "@/lib/portal/portal-server";
 import { calculatePaymentAlerts } from "@/lib/portal/portal-calc";
 import { formatBdt, formatUsd } from "@/lib/money";
+import styles from "./project-detail.module.css";
 import {
   ActivityFeed,
   LivePreviewCard,
@@ -33,14 +34,20 @@ export default async function ProjectDetailPage({
 
   const isCompleted = project.status === "completed";
   const projectAlert = calculatePaymentAlerts([project]);
+  function displayDate(value: string | undefined) {
+    if (!value) return isBn ? "এখনও নির্ধারিত নয়" : "Not scheduled yet";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(date);
+  }
 
   return (
-    <div className="space-y-8">
+    <div className={`${styles.page} space-y-6`}>
       {/* Breadcrumb — back link only, no duplicate Read-Only badge */}
       <div className="flex items-center gap-3 border-b pb-4">
         <Link
           href="/portal"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-[#17645b] transition-colors hover:bg-teal-50"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>{isBn ? "সকল প্রজেক্টে ফিরে যান" : "Back to Projects"}</span>
@@ -53,26 +60,39 @@ export default async function ProjectDetailPage({
       )}
 
       {/* Project Hero */}
-      <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
-        <div className="p-6 sm:p-8 space-y-4">
-          {/* Company label above title */}
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+      <div
+        style={{
+          background: "#122e36",
+        }}
+        className={`${styles.hero} relative overflow-hidden rounded-3xl text-white`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-teal-200/35 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal-500/10 blur-3xl"
+        />
+
+        <div className="relative z-10 space-y-4 p-6 sm:p-8">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider text-teal-200">
             {project.companyName}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
             {project.title}
           </h1>
-          <p className="text-sm text-muted-foreground max-w-3xl leading-relaxed">
+          <p className="max-w-3xl text-sm leading-relaxed text-slate-300">
             {project.description}
           </p>
 
           {/* 3 inline stat chips */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                 isCompleted
-                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : "bg-primary/10 text-primary"
+                  ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
+                  : "border-teal-300/30 bg-teal-500/20 text-teal-100"
               }`}
             >
               <Shield className="h-3.5 w-3.5" />
@@ -81,28 +101,36 @@ export default async function ProjectDetailPage({
                 : (isBn ? "সক্রিয়" : "Active")}
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 border px-3 py-1 text-xs font-semibold text-foreground">
-              <Layers className="h-3.5 w-3.5 text-primary" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white">
+              <Layers className="h-3.5 w-3.5 text-teal-200" />
               {project.currentStage}
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 border px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300">
               <Calendar className="h-3.5 w-3.5" />
-              {project.targetCompletionDate}
+              {isBn ? "সমাপ্তির লক্ষ্য: " : "Target delivery: "}{displayDate(project.targetCompletionDate)}
             </span>
           </div>
         </div>
       </div>
 
       {/* Progress Bar — full width */}
+      <nav aria-label={isBn ? "প্রজেক্টের বিভাগ" : "Project sections"} className="flex flex-wrap gap-2">
+        {[
+          { id: "milestones", label: isBn ? "মাইলফলক" : "Milestones" },
+          { id: "payments", label: isBn ? "পেমেন্ট ও ইনভয়েস" : "Payments & invoices" },
+          { id: "preview", label: isBn ? "প্রিভিউ" : "Preview" },
+          { id: "activity", label: isBn ? "সাম্প্রতিক আপডেট" : "Latest updates" },
+        ].map((section) => <a key={section.id} href={`#${section.id}`} className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-[#17645b] hover:border-teal-400 hover:bg-teal-50">{section.label}</a>)}
+      </nav>
       <ProjectProgressBar project={project} locale={locale} />
 
       {/* Main Grid: 2-col */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className={styles.columns}>
         {/* Left Column: Milestones + Payments */}
-        <div className="lg:col-span-2 space-y-8">
-          <MilestoneTimeline milestones={project.milestones} locale={locale} />
-          <PaymentSchedule project={project} locale={locale} />
+        <div className="space-y-6">
+          <section id="milestones" tabIndex={-1} className={styles.section}><MilestoneTimeline milestones={project.milestones} locale={locale} /></section>
+          <section id="payments" tabIndex={-1} className={styles.section}><PaymentSchedule project={project} locale={locale} /></section>
           <ProjectReviewCard
             projectId={project.id}
             locale={locale}
@@ -114,11 +142,11 @@ export default async function ProjectDetailPage({
 
         {/* Right Column: Preview + Specs + Activity */}
         <div className="space-y-6">
-          <LivePreviewCard
+          <section id="preview" tabIndex={-1} className={styles.section}><LivePreviewCard
             previewUrl={project.livePreviewUrl}
             projectTitle={project.title}
             locale={locale}
-          />
+          /></section>
 
           {/* Project Specifications */}
           <div className="rounded-2xl border bg-card p-6 shadow-sm text-card-foreground space-y-4">
@@ -127,12 +155,12 @@ export default async function ProjectDetailPage({
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-1 border-b">
+              <div className="flex flex-wrap justify-between items-center gap-2 py-1 border-b">
                 <span className="text-muted-foreground">{isBn ? "ক্লায়েন্ট প্রতিনিধি:" : "Client Lead:"}</span>
                 <span className="font-semibold text-foreground">{project.clientName}</span>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b">
+              <div className="flex flex-wrap justify-between items-center gap-2 py-1 border-b">
                 <span className="text-muted-foreground">{isBn ? "মোট চুক্তি মূল্য:" : "Contract Value:"}</span>
                 <div className="text-right font-mono">
                   <span className="font-bold text-foreground block">
@@ -144,21 +172,21 @@ export default async function ProjectDetailPage({
                 </div>
               </div>
 
-              <div className="flex justify-between items-center py-1 border-b">
+              <div className="flex flex-wrap justify-between items-center gap-2 py-1 border-b">
                 <span className="text-muted-foreground">{isBn ? "শুরুর তারিখ:" : "Start Date:"}</span>
-                <span className="font-mono text-foreground">{project.startDate}</span>
+                <span className="font-mono text-foreground">{displayDate(project.startDate)}</span>
               </div>
 
-              <div className="flex justify-between items-center py-1">
+              <div className="flex flex-wrap justify-between items-center gap-2 py-1">
                 <span className="text-muted-foreground">{isBn ? "সমাপ্তির লক্ষ্য:" : "Target Delivery:"}</span>
                 <span className="font-mono font-semibold text-foreground">
-                  {project.targetCompletionDate}
+                  {displayDate(project.targetCompletionDate)}
                 </span>
               </div>
             </div>
           </div>
 
-          <ActivityFeed activity={project.activity} locale={locale} />
+          <section id="activity" tabIndex={-1} className={styles.section}><ActivityFeed activity={project.activity} locale={locale} /></section>
         </div>
       </div>
     </div>

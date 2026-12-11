@@ -1,4 +1,5 @@
 export { PortalHeader } from "./portal-header";
+export { PortalNav } from "./portal-nav";
 export { ProjectProgressBar } from "./project-progress-bar";
 export { MilestoneTimeline } from "./milestone-timeline";
 export { LivePreviewCard } from "./live-preview-card";

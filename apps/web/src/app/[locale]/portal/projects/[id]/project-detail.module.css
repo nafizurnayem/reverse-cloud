@@ -1,0 +1,86 @@
+.page {
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --primary: 173 63% 24%;
+  --primary-foreground: 0 0% 100%;
+  --muted: 210 25% 95%;
+  --muted-foreground: 215 16% 40%;
+  --border: 214 25% 88%;
+  --ring: 173 63% 24%;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border-radius: 1.75rem;
+  background: radial-gradient(ellipse at top right, #d9ebe7 0%, transparent 50%), #f1f5f7;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.columns {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.columns > div { min-width: 0; }
+.section { min-width: 0; scroll-margin-top: 8rem; }
+.section:focus-visible { outline: 2px solid #17645b; outline-offset: 4px; border-radius: 1rem; }
+
+.hero {
+  isolation: isolate;
+  border: 1px solid #325b62;
+  box-shadow: 0 15px 35px -20px #122e3680;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#bce8db26 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to left, #000, transparent 70%);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  right: -90px;
+  top: -120px;
+  width: 360px;
+  height: 360px;
+  border: 1px solid #bce8db35;
+  border-radius: 42%;
+  box-shadow: 0 0 0 30px #bce8db08, 0 0 0 60px #bce8db06, inset 0 0 60px #52c8b51a;
+  pointer-events: none;
+  animation: orbit 35s linear infinite;
+}
+
+.hero h1 { max-width: 36rem; text-wrap: balance; }
+.hero p { max-width: 36rem; }
+
+.columns > div > div {
+  box-shadow: 0 6px 22px -16px #122e3650;
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.columns > div > div:hover {
+  border-color: #9ec9be;
+  box-shadow: 0 12px 28px -18px #122e3670;
+}
+
+.page [role="progressbar"] { box-shadow: inset 0 1px 2px #122e3610; }
+
+@keyframes orbit { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::after { animation: none; }
+  .columns > div > div { transition: none; }
+}
+.page :is(input, textarea, select) { max-width: 100%; }
+.page :is(a, button):focus-visible { outline: 2px solid #17645b; outline-offset: 3px; }
+
+@media (min-width: 1280px) {
+  .columns { grid-template-columns: minmax(0, 1fr) 320px; }
+}

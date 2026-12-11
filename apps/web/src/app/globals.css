@@ -186,6 +186,28 @@
   animation: pricing-chat-slide-up 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes portal-water-bubble {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+  30% {
+    transform: scaleX(1.14) scaleY(0.86);
+  }
+  60% {
+    transform: scaleX(0.95) scaleY(1.06);
+  }
+  80% {
+    transform: scaleX(1.03) scaleY(0.98);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+.portal-water-bubble-squish {
+  animation: portal-water-bubble 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .chat-typing-bubble,
@@ -196,6 +218,7 @@
   .pricing-heading-enter,
   .pricing-char-enter,
   .service-finder-slide-in,
+  .portal-water-bubble-squish,
   .public-shell:has([data-pricing-page="true"]) .pricing-chat-target {
     animation: none;
   }
