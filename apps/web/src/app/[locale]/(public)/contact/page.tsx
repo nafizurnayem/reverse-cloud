@@ -3,6 +3,8 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ContactForm } from "@/components/contact-form";
+import { HeroDotField } from "@/components/home/hero-dot-field";
+import { PageAurora } from "@/components/page-aurora";
 import { routing } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 
@@ -49,26 +51,31 @@ export default async function ContactPage({ params, searchParams }: Props) {
   const initialEmail = authUser?.email ?? "";
 
   return (
-    <div className="contact-page">
-      <section className="contact-intro">
-        <p className="eyebrow">{t("eyebrow")}</p>
-        <h1>{t(proposalMode ? "proposalTitle" : "title")}</h1>
-        <p>{t(proposalMode ? "proposalDescription" : "description")}</p>
-        <div className="contact-expectation"><strong>{t("expectationTitle")}</strong><span>{t("expectation")}</span></div>
-      </section>
-      <section className="contact-card" aria-labelledby="contact-form-title">
-        <h2 id="contact-form-title">{t(proposalMode ? "proposalFormTitle" : "formTitle")}</h2>
-        <p>{t(proposalMode ? "proposalFormDescription" : "formDescription")}</p>
-        <ContactForm
-          key={`${selectedServiceId}:${proposalMode}`}
-          services={services}
-          selectedServiceId={selectedServiceId}
-          initialName={initialName}
-          initialEmail={initialEmail}
-          proposalMode={proposalMode}
-          siteKey={process.env.TURNSTILE_SITE_KEY?.trim() ?? ""}
-        />
-      </section>
+    // Full-width stage, like the home page hero: the dots scatter away from the mouse.
+    <div className="contact-stage">
+      <PageAurora />
+      <HeroDotField />
+      <div className="contact-page">
+        <section className="contact-intro">
+          <p className="eyebrow">{t("eyebrow")}</p>
+          <h1>{t(proposalMode ? "proposalTitle" : "title")}</h1>
+          <p>{t(proposalMode ? "proposalDescription" : "description")}</p>
+          <div className="contact-expectation"><strong>{t("expectationTitle")}</strong><span>{t("expectation")}</span></div>
+        </section>
+        <section className="contact-card" aria-labelledby="contact-form-title">
+          <h2 id="contact-form-title">{t(proposalMode ? "proposalFormTitle" : "formTitle")}</h2>
+          <p>{t(proposalMode ? "proposalFormDescription" : "formDescription")}</p>
+          <ContactForm
+            key={`${selectedServiceId}:${proposalMode}`}
+            services={services}
+            selectedServiceId={selectedServiceId}
+            initialName={initialName}
+            initialEmail={initialEmail}
+            proposalMode={proposalMode}
+            siteKey={process.env.TURNSTILE_SITE_KEY?.trim() ?? ""}
+          />
+        </section>
+      </div>
     </div>
   );
 }

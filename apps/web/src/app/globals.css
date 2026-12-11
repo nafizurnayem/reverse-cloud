@@ -2680,6 +2680,19 @@ details.content-editor-collapsible[open] .content-editor-summary {
   }
 }
 
+/* Full-width area behind the contact page for the mouse-reactive dots; it
+   reaches up behind the fixed navigation like the home page hero. */
+.contact-stage {
+  position: relative;
+  margin-top: -100px;
+  padding-top: 100px;
+}
+
+.contact-stage > .contact-page {
+  position: relative;
+  z-index: 1;
+}
+
 .contact-page {
   display: grid;
   width: min(100%, 72rem);

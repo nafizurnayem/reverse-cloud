@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, CalendarDays, Pause, Play, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { HeroDotField } from "./hero-dot-field";
+import { PageAurora } from "@/components/page-aurora";
 
 const poster = "/images/stitch/showreel-frame.jpg";
 
@@ -130,9 +131,15 @@ export function ShowreelStage({ locale, fullMotion, reel = "https://pub-d35cdb2f
       className="studio-hero"
       data-reel-motion={fullMotion ? "full" : undefined}
       ref={track}
+      // Settle at the top of the page, or once the reel has fully opened
+      // (60 of the timeline's 85 units), in the middle of its pinned hold.
+      data-settle="start pin"
+      data-settle-at={72.5 / 85}
+      data-settle-reach="1.5"
       aria-labelledby="studio-heading"
     >
       <div className="studio-stage" ref={stage}>
+        <PageAurora contained />
         <HeroDotField />
         <div className="studio-hero-copy">
           <h1 id="studio-heading">

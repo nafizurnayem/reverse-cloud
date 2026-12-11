@@ -47,7 +47,7 @@ export function StudioCaseStudies({ projects, language }: { projects: Project[];
   return (
     <div className="studio-project-list" ref={listRef}>
       {projects.map((project, index) => (
-        <article key={project.name} className="studio-project">
+        <article key={project.name} className="studio-project" data-settle="center">
           <div className="studio-project-image">
             <Image src={project.image} alt={project.alt[language]} fill unoptimized sizes="(max-width: 56rem) 90vw, 58vw" priority={index === 0} />
           </div>

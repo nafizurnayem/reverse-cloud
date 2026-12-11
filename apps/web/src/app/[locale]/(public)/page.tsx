@@ -10,6 +10,7 @@ import { StudioBooking } from "@/components/home/studio-booking";
 import { getPublishedServices } from "@/lib/services-server";
 import { getApprovedReviews } from "@/lib/reviews-catalog";
 import { StudioReviewCarousel } from "@/components/home/studio-review-carousel";
+import { SectionSnap } from "@/components/home/section-snap";
 import "./studio-home.css";
 
 type Props = {
@@ -56,6 +57,8 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <div className="studio-home">
+      {/* Glides the page onto the points marked with data-settle below. */}
+      <SectionSnap />
       <ShowreelStage locale={locale} fullMotion reel={process.env.SHOWREEL_VIDEO_URL} />
 
       <section className="studio-proof" id="studio-proof" aria-labelledby="studio-proof-heading">
@@ -85,7 +88,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {reviews.length > 0 && (
-        <section className="studio-reviews" aria-labelledby="studio-reviews-heading">
+        <section className="studio-reviews" data-settle="start" aria-labelledby="studio-reviews-heading">
           <div className="studio-container">
             <h2 id="studio-reviews-heading">
               {isBn ? "দূরদর্শী দলগুলোর আস্থায়" : <>Trusted by forward-thinking<br className="hidden sm:block" /> teams<span className="studio-reviews-period">.</span></>}
