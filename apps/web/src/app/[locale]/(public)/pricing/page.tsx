@@ -12,6 +12,8 @@ import {
   EngagementModelsDock,
   type EngagementModelItem,
 } from "@/components/pricing/engagement-models-dock";
+import { PricingFaqSection } from "@/components/pricing/pricing-faq-section";
+import { ArrowRight } from "lucide-react";
 
 
 type Props = {
@@ -139,7 +141,7 @@ export default async function PricingPage({ params }: Props) {
   return (
     <div
       data-pricing-page="true"
-      className="mx-auto w-full max-w-[82rem] px-4 pt-0 pb-14 sm:px-6 sm:pt-1 sm:pb-16 lg:px-8 lg:pr-28 2xl:pr-8"
+      className="mx-auto w-full max-w-[82rem] px-4 pt-0 pb-14 sm:px-6 sm:pt-1 sm:pb-16 lg:px-8"
     >
       {/* Top Row: Service Starting Rates (left) + Service Finder (right, slightly higher) */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -238,57 +240,68 @@ export default async function PricingPage({ params }: Props) {
       <EngagementModelsDock title={t("modelsTitle")} models={models} />
 
       {/* Pricing FAQs Accordion */}
-      <section className="mt-16" aria-labelledby="faqs-heading">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 id="faqs-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {t("faqsTitle")}
-          </h2>
-          <p className="mt-2 text-base text-muted-foreground">
-            {t("faqsSubtitle")}
-          </p>
-        </div>
-
-        <div className="mx-auto mt-10 max-w-3xl space-y-4">
-          {faqs.map((faq, idx) => (
-            <details
-              key={idx}
-              className="group rounded-xl border border-border/70 bg-card p-5 transition-all open:border-primary/40 open:shadow-subtle"
-            >
-              <summary className="flex cursor-pointer items-center justify-between text-base font-semibold text-foreground transition-colors hover:text-primary">
-                <span>{faq.q}</span>
-                <span className="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180">
-                  ▼
-                </span>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {faq.a}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <PricingFaqSection
+        title={t("faqsTitle")}
+        subtitle={t("faqsSubtitle")}
+        locale={locale}
+        faqs={faqs}
+      />
 
       {/* Call to action section */}
-      <div className="mt-16 rounded-2xl border border-border/80 bg-gradient-to-b from-card to-muted/30 p-8 text-center shadow-subtle sm:p-12">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("ctaTitle")}</h2>
-        <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground sm:text-lg">
-          {t("ctaSubtitle")}
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/contact"
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+      <section
+        aria-labelledby="pricing-cta-heading"
+        style={{
+          background: "linear-gradient(135deg, #141917 0%, #1a241f 55%, #111513 100%)",
+        }}
+        className="relative mt-20 overflow-hidden rounded-3xl border border-white/10 bg-[#141917] px-6 py-12 text-center text-white shadow-2xl sm:px-12 sm:py-16"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-rose-500/20 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto max-w-2xl">
+          <h2
+            id="pricing-cta-heading"
+            className="text-2xl font-bold tracking-tight text-white sm:text-4xl"
           >
-            {t("contactUs")}
-          </Link>
-          <Link
-            href="/services"
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-6 text-sm font-semibold text-foreground transition-all hover:bg-accent hover:text-accent-foreground"
-          >
-            {locale === "bn" ? "সেবাসমূহ দেখুন" : "Browse Services"}
-          </Link>
+            {t("ctaTitle")}
+          </h2>
+          <p className="mx-auto mt-3.5 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+            {t("ctaSubtitle")}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/contact"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-[#141917] shadow-lg shadow-black/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-50"
+            >
+              <span>{t("contactUs")}</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href="/services"
+              className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 bg-white/5 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/10"
+            >
+              {locale === "bn" ? "সেবাসমূহ দেখুন" : "Browse Services"}
+            </Link>
+          </div>
+
+          <p className="mt-6 text-xs tracking-wide text-zinc-400">
+            {locale === "bn"
+              ? "২৪ ঘণ্টার মধ্যে উত্তর · স্বচ্ছ মাইলস্টোন · কোনো বাধ্যবাধকতা নেই"
+              : "Response within 24 hours · Transparent milestones · Zero obligation"}
+          </p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
