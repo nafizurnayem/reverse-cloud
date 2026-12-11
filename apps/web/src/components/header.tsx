@@ -69,6 +69,7 @@ export function Header({
   useEffect(() => {
     if (!isHome) {
       headerRef.current?.removeAttribute("data-dark");
+      headerRef.current?.removeAttribute("data-reel");
       return;
     }
     const headerEl = headerRef.current;
@@ -95,6 +96,13 @@ export function Header({
       } else {
         headerEl.removeAttribute("data-dark");
       }
+
+      // While the showreel has opened up to fill the screen and is behind the
+      // header, the header turns into clear glass so the video shows through.
+      const reel = document.querySelector<HTMLElement>(".studio-stage[data-reel-expanded]");
+      const reelRect = reel?.getBoundingClientRect();
+      const isOverReel = !isOverDark && Boolean(reelRect && reelRect.top <= probeY && reelRect.bottom >= probeY);
+      headerEl.toggleAttribute("data-reel", isOverReel);
     };
 
     let rafId = 0;
@@ -107,6 +115,11 @@ export function Header({
     };
 
     updateDarkState();
+    // The reel finishes opening a moment after scrolling stops, so also react
+    // when the showreel itself reports that it has opened or closed.
+    const stage = document.querySelector(".studio-stage");
+    const reelObserver = new MutationObserver(handleScrollOrResize);
+    if (stage) reelObserver.observe(stage, { attributes: true, attributeFilter: ["data-reel-expanded"] });
     window.addEventListener("scroll", handleScrollOrResize, { passive: true });
     window.addEventListener("resize", handleScrollOrResize, { passive: true });
 
@@ -114,7 +127,9 @@ export function Header({
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScrollOrResize);
       window.removeEventListener("resize", handleScrollOrResize);
+      reelObserver.disconnect();
       headerEl.removeAttribute("data-dark");
+      headerEl.removeAttribute("data-reel");
     };
   }, [isHome]);
 
