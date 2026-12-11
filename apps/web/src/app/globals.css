@@ -3365,22 +3365,22 @@ details.content-editor-collapsible[open] .content-editor-summary {
   border-color: hsl(var(--primary) / 0.35);
 }
 
-/* When the floating nav is over a dark/red section (data-dark on header),
-   flip the pill to white so it reads clearly against the dark background. */
-[data-dark] .consultation-pill-highlight {
+/* When the floating nav is over a dark/red section or the open showreel
+   (data-dark / data-reel on header), flip the pill to white so it reads clearly against the dark background. */
+:is([data-dark], [data-reel]) .consultation-pill-highlight {
   color: #fff;
   background: rgb(255 255 255 / 0.14);
   border-color: rgb(255 255 255 / 0.4);
 }
 
-[data-dark] .consultation-pill-highlight:hover {
+:is([data-dark], [data-reel]) .consultation-pill-highlight:hover {
   background: rgb(255 255 255 / 0.24);
   border-color: rgb(255 255 255 / 0.65);
   color: #fff;
 }
 
 /* Flip the sheen sweep to a subtler light-on-dark version when over dark bg */
-[data-dark] .consultation-pill-highlight::before {
+:is([data-dark], [data-reel]) .consultation-pill-highlight::before {
   background: linear-gradient(90deg,
       transparent 0%,
       rgb(255 255 255 / 0.25) 50%,
@@ -3389,36 +3389,36 @@ details.content-editor-collapsible[open] .content-editor-summary {
 
 /* When the floating nav is over a dark/red section (data-dark on header),
    ensure the transparent user menu trigger remains clearly readable. */
-[data-dark] #user-menu-trigger {
+:is([data-dark], [data-reel]) #user-menu-trigger {
   color: #fff;
   border-color: rgb(255 255 255 / 0.35);
 }
 
-[data-dark] #user-menu-trigger:hover {
+:is([data-dark], [data-reel]) #user-menu-trigger:hover {
   background: rgb(255 255 255 / 0.15);
   border-color: rgb(255 255 255 / 0.6);
 }
 
-[data-dark] #user-menu-trigger svg {
+:is([data-dark], [data-reel]) #user-menu-trigger svg {
   color: rgb(255 255 255 / 0.75);
 }
 
 /* When floating nav is over dark/red sections, ensure Software & Hardware links turn white */
-[data-dark].studio-nav .services-nav-container a,
-[data-dark].studio-nav .services-nav-container span,
-[data-dark].studio-nav .services-nav-container svg,
-[data-dark].studio-nav .studio-nav-links a {
+:is([data-dark], [data-reel]).studio-nav .services-nav-container a,
+:is([data-dark], [data-reel]).studio-nav .services-nav-container span,
+:is([data-dark], [data-reel]).studio-nav .services-nav-container svg,
+:is([data-dark], [data-reel]).studio-nav .studio-nav-links a {
   color: #fff !important;
 }
 
-[data-dark].studio-nav .services-nav-container a:hover {
+:is([data-dark], [data-reel]).studio-nav .services-nav-container a:hover {
   color: #fff !important;
   opacity: 0.85;
 }
 
-[data-dark].studio-nav .services-nav-panel a,
-[data-dark].studio-nav .services-nav-panel span,
-[data-dark].studio-nav .services-nav-panel svg {
+:is([data-dark], [data-reel]).studio-nav .services-nav-panel a,
+:is([data-dark], [data-reel]).studio-nav .services-nav-panel span,
+:is([data-dark], [data-reel]).studio-nav .services-nav-panel svg {
   color: inherit !important;
 }
 

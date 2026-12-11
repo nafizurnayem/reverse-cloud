@@ -36,6 +36,40 @@
   backdrop-filter: blur(22px) saturate(1.5);
 }
 
+/* While the open showreel is behind it (data-reel, set in header.tsx), the bar
+   is fully clear (no tint, blur or shadow) so nothing covers the video, and
+   its text turns white. Scrolling on past the video brings back the normal bar. */
+header.studio-nav {
+  transition:
+    background-color 450ms ease,
+    box-shadow 450ms ease,
+    -webkit-backdrop-filter 450ms ease,
+    backdrop-filter 450ms ease;
+}
+
+header.studio-nav[data-reel] {
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Links, Software / Hardware, the pill and the user menu use the dark-section
+   white styles in globals.css; these are the parts those don't cover. */
+header.studio-nav[data-reel] .studio-brand,
+header.studio-nav[data-reel] button[aria-controls="mobile-navigation"] {
+  color: #fff;
+}
+header.studio-nav[data-reel] button[aria-controls="mobile-navigation"] { border-color: rgb(255 255 255 / 0.45); }
+/* A soft shadow under the white text keeps it readable over light frames of the video. */
+header.studio-nav[data-reel] :is(.studio-brand, .studio-nav-links, .services-nav-container, #user-menu-trigger) {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.studio-nav { transition: none; }
+}
+
 .studio-nav > div:first-of-type {
   display: flex;
   align-items: center;
@@ -915,7 +949,7 @@ MIT License, Copyright (c) Botwe-Felix5820 */
 
 .studio-wordmarks li:nth-child(4),
 .studio-wordmarks li:nth-child(6) {
-  font-size: clamp(0.68rem, 1.1vw, 1rem);
+  font-size: clamp(0.75rem, 1.1vw, 1rem);
   letter-spacing: 0.07em;
 }
 
@@ -1117,7 +1151,50 @@ html:lang(bn) .studio-hero-copy h1 {
 }
 
 .studio-review-dots { display:flex; flex:0 0 100%; justify-content:center; align-items:center; gap:.4rem; margin-top:1.25rem; }
-.studio-review-dots button { width:8px; height:8px; padding:0; border:0; border-radius:999px; background:rgb(255 255 255 / .4); cursor:pointer; transition:width 300ms ease, background-color 300ms ease; }
+.studio-review-dots button { position:relative; width:8px; height:8px; padding:0; border:0; border-radius:999px; background:rgb(255 255 255 / .4); cursor:pointer; transition:width 300ms ease, background-color 300ms ease; }
 .studio-review-dots button.is-active { width:32px; border-radius:999px; background:#fff; }
 .studio-review-dots button:hover:not(.is-active) { background:rgb(255 255 255 / .75); }
 
+/* Touch screens: a larger invisible hit area around each review dot. */
+.studio-review-dots button::before { position:absolute; inset:-14px -4px; content:""; }
+@media (pointer: coarse) {
+  .studio-review-dots { gap: 1rem; }
+  .studio-review-dots button::before { inset: -14px -8px; }
+}
+
+/* Short phones (iPhone SE and smaller): tighten the hero copy so both
+   buttons stay clear of the reel card below. */
+@media (max-width: 40rem) and (max-height: 37rem) {
+  .studio-stage { --reel-top: 65%; }
+  .studio-hero-copy p { margin-top: 0.4rem; font-size: 0.9rem; }
+  .studio-hero-actions { gap: 0.5rem; margin-top: 0.9rem; }
+  .studio-hero-cta { min-height: 2.5rem; padding-block: 0.55rem; }
+}
+
+/* Reviews on short portrait phones: smaller heading, intro and card so the
+   whole section fits one screen. */
+@media (max-width: 40rem) and (max-height: 43rem) {
+  .studio-reviews { padding-block: calc(84px + 0.5rem) 1rem; }
+  .studio-reviews h2 { margin-bottom: 0.9rem; font-size: 1.75rem; }
+  .studio-reviews-intro { margin: -0.4rem auto 0.25rem; font-size: 0.875rem; line-height: 1.5; }
+  .studio-review-track { padding-block: 0.6rem 1rem; }
+  .studio-review-card { min-height: 0; gap: 0.5rem; padding-block: 1.1rem; }
+  .studio-review-avatar { width: 3.25rem; height: 3.25rem; font-size: 1.05rem; }
+  .studio-review-card blockquote { font-size: 0.875rem; line-height: 1.55; -webkit-line-clamp: 3; }
+  .studio-review-dots { margin-top: 0.5rem; }
+}
+
+/* Reviews on landscape phones: drop the intro and compress the card. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .studio-reviews { padding-block: calc(84px + 0.25rem) 0.5rem; }
+  .studio-reviews h2 { margin-bottom: 0.4rem; font-size: 1.5rem; }
+  .studio-reviews h2 br { display: none; }
+  .studio-reviews-intro { display: none; }
+  .studio-review-track { grid-template-columns: min(50%, 26rem); padding-block: 0.4rem 0.75rem; }
+  .studio-review-card { min-height: 0; gap: 0.35rem; padding: 0.85rem 1.25rem; }
+  .studio-review-avatar { width: 2.6rem; height: 2.6rem; border-width: 3px; font-size: 0.9rem; }
+  .studio-review-card blockquote { font-size: 0.85rem; line-height: 1.5; -webkit-line-clamp: 3; }
+  .studio-review-card figcaption strong { font-size: 1rem; }
+  .studio-review-stars { font-size: 1rem; }
+  .studio-review-dots { margin-top: 0.35rem; }
+}
