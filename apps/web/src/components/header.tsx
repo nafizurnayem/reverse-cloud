@@ -33,7 +33,7 @@ export function Header({
   const pathname = usePathname();
   const localeHook = useLocale();
   const locale = localeProp ?? localeHook;
-  const isHome = !pathname.startsWith("/portal");
+  const isHome = true;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const shouldAnimateConsultation = !hasActiveProject;
 

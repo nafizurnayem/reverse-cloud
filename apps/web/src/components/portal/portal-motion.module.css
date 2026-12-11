@@ -1,0 +1,55 @@
+.shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.frame {
+  position: relative;
+  border-radius: 1.85rem;
+  padding: 2px;
+  background: linear-gradient(115deg, #d9e6e5, #64b6a6, #d9e6e5, #aac9df, #d9e6e5);
+  background-size: 300% 300%;
+  animation: borderDrift 16s ease-in-out infinite alternate;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 20% 25%, #63b6a633, transparent 55%), radial-gradient(ellipse at 80% 70%, #83b5d333, transparent 55%);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: glowDrift 12s ease-in-out infinite alternate;
+}
+
+.content {
+  border-radius: inherit;
+  background: #f1f5f7;
+}
+
+.content [role="progressbar"] > div {
+  background-image: linear-gradient(110deg, transparent 25%, #ffffff45 48%, transparent 72%);
+  background-size: 200% 100%;
+  animation: progressSheen 5s linear infinite;
+}
+
+@keyframes borderDrift {
+  from { background-position: 0% 30%; }
+  to { background-position: 100% 70%; }
+}
+
+@keyframes glowDrift {
+  from { transform: translate(-5px, -4px); opacity: 0.45; }
+  to { transform: translate(5px, 4px); opacity: 0.85; }
+}
+
+@keyframes progressSheen {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame, .frame::before, .content [role="progressbar"] > div { animation: none; }
+}
