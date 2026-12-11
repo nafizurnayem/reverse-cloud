@@ -9,6 +9,7 @@ import { fetchMeetingTypes, fetchSignedInClientPrefill } from "@/lib/schedule-se
 import { ScheduleView } from "@/components/schedule/schedule-view";
 import { ScheduleHeroCard } from "@/components/schedule/schedule-hero-card";
 import { HeroDotField } from "@/components/home/hero-dot-field";
+import { PageAurora } from "@/components/page-aurora";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -49,6 +50,8 @@ export default async function SchedulePage({ params }: Props) {
 
   return (
     <div data-schedule-page="true" className="container mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <PageAurora />
+
       {/* Full-width stage, like the home page hero: the dots scatter away from the mouse. */}
       <section className="relative mx-[calc(50%-50vw)] -mt-[calc(100px+3.5rem)] px-[calc(50vw-50%)] pb-12 pt-[calc(100px+3.5rem)] sm:-mt-[calc(100px+5rem)] sm:pb-16 sm:pt-[calc(100px+5rem)]">
         <HeroDotField />
