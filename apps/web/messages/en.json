@@ -504,7 +504,19 @@
       "save_failed": "Your enquiry could not be saved. Please try again.",
       "network_error": "The network request failed. Check your connection and try again.",
       "not_configured": "The secure contact form is not configured yet."
-    }
+    },
+    "journey": {"sendTitle": "You send the brief", "sendText": "Whatever you know so far: the goal, the problem, the timing.", "checkProject": "About the project", "checkReach": "How to reach you", "readTitle": "Our team reads it", "readText": "Your message goes directly to our team.", "replyTitle": "We reply with a next step", "replyText": "Normally within one business day."},
+    "call": {"title": "Prefer to talk it through?", "link": "Book a call"},
+    "groups": {"service": "What do you need?", "project": "About the project", "reach": "How can we reach you?"},
+    "notSure": "Not sure yet",
+    "optional": "optional",
+    "messageHint": "A few sentences is plenty. Add links or timing if you have them.",
+    "sentTitle": "Enquiry sent",
+    "proposalSentTitle": "Proposal request sent",
+    "sendAnother": "Send another enquiry",
+    "otherSoftware": "Other software services",
+    "otherHardware": "Other hardware services",
+    "chooseServiceRequired": "Choose a service"
   },
   "Nav": {
     "brand": "Reverse Cloud",

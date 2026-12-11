@@ -14,7 +14,7 @@ import { ContactForm } from "../src/components/contact-form";
 describe("proposal contact form", () => {
   it("keeps the chosen service and pre-fills account details for review", () => {
     const html = renderToStaticMarkup(createElement(ContactForm, {
-      services: [{ id: "service-1", name: "Website Development" }],
+      serviceGroups: [{ label: "Growth & Digital Platforms", services: [{ id: "service-1", name: "Website Development" }] }],
       siteKey: "test-key",
       selectedServiceId: "service-1",
       initialName: "New Client",
@@ -31,11 +31,12 @@ describe("proposal contact form", () => {
 
   it("keeps general enquiries optional for service selection", () => {
     const html = renderToStaticMarkup(createElement(ContactForm, {
-      services: [{ id: "service-1", name: "Website Development" }],
+      serviceGroups: [{ label: "Growth & Digital Platforms", services: [{ id: "service-1", name: "Website Development" }] }],
       siteKey: "test-key",
     }));
 
     expect(html).toContain('<select name="service_id">');
+    expect(html).toContain('<optgroup label="Growth &amp; Digital Platforms"><option value="service-1">Website Development</option></optgroup>');
     expect(html).toContain("submit");
   });
 });
