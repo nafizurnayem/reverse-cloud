@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { staffDashboardRoute } from "@/lib/auth/routes";
 import {
   LayoutDashboard,
+  Home,
   FileText,
   Star,
   Calculator,
@@ -27,6 +29,7 @@ export type AdminNavItem = {
 const SECTION_ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
   content: FileText,
+  "homepage-services": Home,
   reviews: Star,
   estimator: Calculator,
   leads: Inbox,
@@ -45,7 +48,12 @@ export function AdminNavigation({
   items: AdminNavItem[];
   label: string;
 }) {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const route = staffDashboardRoute(rawPathname);
+  const dashboardHref = items.find((item) => item.slug === "dashboard")?.href;
+  // Staff dashboards share /[locale]/admin internally. Match the public role
+  // URL on both server and client so the active indicator hydrates consistently.
+  const pathname = route && dashboardHref ? `${dashboardHref}${route.suffix}` : rawPathname;
 
   return (
     <nav className="admin-navigation" aria-label={label}>

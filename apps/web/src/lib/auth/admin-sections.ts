@@ -2,6 +2,7 @@ import type { Permission } from "./permissions";
 
 export const adminSections = [
   { slug: "content", permissions: ["content.manage"] },
+  { slug: "homepage-services", permissions: ["content.manage"] },
   { slug: "reviews", permissions: ["reviews.moderate"] },
   { slug: "estimator", permissions: ["estimator.manage"] },
   { slug: "leads", permissions: ["leads.read", "leads.manage"] },

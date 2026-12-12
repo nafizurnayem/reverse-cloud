@@ -9,7 +9,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
 vi.mock("@/lib/supabase/env", () => ({ getPublicSupabaseEnv: mocks.getPublicSupabaseEnv }));
 
-import { getPublishedServices, getPublishedServiceGroups, getServiceBySlug } from "../src/lib/services-server";
+import { getPublishedServices, getHomepageServices, getPublishedServiceGroups, getServiceBySlug } from "../src/lib/services-server";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -17,6 +17,28 @@ beforeEach(() => {
 });
 
 describe("published services", () => {
+  it("filters homepage selection without changing the full published list or its order", async () => {
+    const rows = [
+      { id: "first", slug: "first", name_en: "First", show_on_home: true, sort_order: 1 },
+      { id: "second", slug: "second", name_en: "Second", show_on_home: false, sort_order: 2 },
+      { id: "third", slug: "third", name_en: "Third", show_on_home: true, sort_order: 3 },
+      { id: "legacy", slug: "legacy", name_en: "Legacy", sort_order: 4 },
+    ];
+    const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(), order: vi.fn().mockResolvedValue({ data: rows, error: null }) };
+    mocks.createClient.mockResolvedValue({ from: vi.fn().mockReturnValue(query) });
+    expect((await getHomepageServices()).map((service) => service.slug)).toEqual(["first", "third"]);
+    expect((await getPublishedServices()).map((service) => service.slug)).toEqual(["first", "second", "third", "legacy"]);
+    expect(query.eq).toHaveBeenCalledWith("is_published", true);
+    expect(query.is).toHaveBeenCalledWith("archived_at", null);
+    expect(query.order).toHaveBeenCalledWith("sort_order");
+  });
+  it("never falls back to showing unselected services on the homepage", async () => {
+    const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(), order: vi.fn().mockResolvedValue({ data: [{ slug: "unselected", name_en: "Unselected", show_on_home: false }], error: null }) };
+    mocks.createClient.mockResolvedValue({ from: vi.fn().mockReturnValue(query) });
+    expect(await getHomepageServices()).toEqual([]);
+    mocks.getPublicSupabaseEnv.mockReturnValue(null);
+    expect(await getHomepageServices()).toEqual([]);
+  });
   it("does not restore catalog services when the database has no published services", async () => {
     const query = {
       select: vi.fn().mockReturnThis(),

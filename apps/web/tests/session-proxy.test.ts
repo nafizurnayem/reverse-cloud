@@ -148,6 +148,18 @@ describe("session proxy", () => {
     expect(response.headers.get("cache-control")).toContain("no-store");
   });
 
+  it("carries the locale marker through staff rewrites to avoid a canonical redirect loop", async () => {
+    mocks.getClaims.mockResolvedValue({ data: { claims: { sub: "admin-1" } }, error: null });
+    mocks.limit.mockResolvedValue({ data: [{ roles: { key: "admin" } }], error: null });
+    const response = await proxy(request("/admin/content/services", { Cookie: "NEXT_LOCALE=bn" }));
+    expect(response.headers.get("x-middleware-request-x-next-intl-locale")).toBe("bn");
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/bn/admin/content/services");
+    const internal = await proxy(request("/bn/admin/content/services", { "x-next-intl-locale": "bn" }));
+    expect(internal.headers.get("location")).toBeNull();
+    expect(internal.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(internal.headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("forwards refreshed session cookies to rewritten admin requests", async () => {
     mocks.getClaims.mockImplementation(async () => {
       await cookieAdapter.setAll!([

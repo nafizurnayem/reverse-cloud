@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   FileText,
+  Home,
   Star,
   Calculator,
   Inbox,
@@ -25,6 +26,7 @@ import { requireStaff } from "@/lib/auth/guards";
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
   content: FileText,
+  "homepage-services": Home,
   reviews: Star,
   estimator: Calculator,
   leads: Inbox,

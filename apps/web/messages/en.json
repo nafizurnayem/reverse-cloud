@@ -106,6 +106,10 @@
     "connectedTitle": "Permission verified",
     "connectedDescription": "Your database role allows access to this section. Feature screens will appear here as they are delivered.",
     "sections": {
+      "homepage-services": {
+        "title": "Homepage Services",
+        "description": "Choose which services appear on the homepage."
+      },
       "content": {
         "title": "Content",
         "description": "Manage services, FAQs, portfolio, blog, wizard content and site settings."
@@ -147,6 +151,22 @@
         "description": "Review recorded changes to sensitive data."
       }
     }
+  },
+  "AdminHomepageServices": {
+    "title": "Homepage Services",
+    "description": "Select the services visitors will see on the homepage.",
+    "hint": "Check the services to show, then save. Only published, non-archived services appear publicly. The existing sort order is used; All Services is unchanged.",
+    "back": "Dashboard",
+    "save": "Save homepage services",
+    "saved": "Homepage service selection saved.",
+    "viewHomepage": "View homepage",
+    "published": "Published",
+    "draft": "Draft — will appear once published",
+    "archived": "Archived — hidden from the homepage",
+    "empty": "No services yet. Add services in Content first.",
+    "setupRequired": "Apply migrations 0041_homepage_services.sql and 0042_homepage_services_selection.sql in Supabase, then reload this page.",
+    "invalidSelection": "The service list changed or the selection is invalid. Reload this page and try again.",
+    "saveFailed": "The selection could not be saved. Reload this page and try again."
   },
   "AdminContent": {
     "eyebrow": "Content operations",
