@@ -100,6 +100,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
 
 interface DbServiceRow {
   id: string;
+  image_url?: string | null;
   slug: string;
   category?: string | null;
   name_en: string;
@@ -131,7 +132,7 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
 
       const resWithCat = await supabase
         .from("services")
-        .select("id,slug,category,name_en,name_bn,summary_en,summary_bn,body_en,body_bn,icon,pricing_model,starting_from_usd,sort_order")
+        .select("*")
         .eq("is_published", true)
         .is("archived_at", null)
         .order("sort_order");
@@ -154,6 +155,7 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
           return {
             ...fallback,
             id: row.id,
+            image_url: row.image_url ?? null,
             slug: row.slug,
             category: (row.category === "hardware" ? "hardware" : "software") as "software" | "hardware",
             name_en: row.name_en,
@@ -271,6 +273,7 @@ export async function getServiceBySlug(slug: string): Promise<ServiceDetailItem 
   return {
     ...base,
     id: dbService.id,
+    image_url: dbService.image_url ?? null,
     name_en: dbService.name_en || base.name_en,
     name_bn: dbService.name_bn || base.name_bn,
     summary_en: dbService.summary_en || base.summary_en,

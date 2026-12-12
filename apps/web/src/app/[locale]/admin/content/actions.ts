@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { requirePermission } from "@/lib/auth/guards";
+import { isManagedServiceImageUrl } from "@/lib/r2-service-images";
 import type { Locale } from "@/lib/auth/routes";
 import { staffDashboardPath, type StaffAccess } from "@/lib/auth/permissions";
 import {
@@ -69,6 +70,8 @@ export async function saveService(formData: FormData) {
   const slug = normalizeSlug(text(formData, "slug") || nameEn);
   if (!nameEn || !slug) actionError(access, "services", "invalidInput");
   const isPublished = checkbox(formData, "is_published");
+  const uploadedImageUrl = text(formData, "uploaded_image_url");
+  if (uploadedImageUrl && !isManagedServiceImageUrl(uploadedImageUrl)) actionError(access, "services", "invalidInput");
   const rawSummaryEn = optionalText(formData, "summary_en");
   const rawBodyEn = optionalText(formData, "body_en");
   const summaryEn = rawSummaryEn || (isPublished ? nameEn : null);
@@ -98,6 +101,7 @@ export async function saveService(formData: FormData) {
   const payload = {
     slug,
     category,
+    ...(uploadedImageUrl ? { image_url: uploadedImageUrl } : {}),
     name_en: nameEn,
     name_bn: optionalText(formData, "name_bn"),
     summary_en: summaryEn,
@@ -113,7 +117,7 @@ export async function saveService(formData: FormData) {
   let result = id && validId(id)
     ? await supabase.from("services").update(payload).eq("id", id)
     : await supabase.from("services").insert(payload);
-  if (result.error && (result.error.message?.includes("category") || result.error.code === "PGRST204" || result.error.code === "42703")) {
+  if (result.error?.message?.includes("category") && (result.error.code === "PGRST204" || result.error.code === "42703")) {
     if (category === "hardware") {
       actionError(access, "services", "categoryColumnMissing");
     }

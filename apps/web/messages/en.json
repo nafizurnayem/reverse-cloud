@@ -278,6 +278,7 @@
     },
     "errors": {
       "categoryColumnMissing": "Database migration required: The category column does not exist yet. Please run migration 0038 in your Supabase SQL Editor.",
+      "serviceImageColumnMissing": "Service images are not set up in the database yet. Apply migration 0040_service_images.sql in Supabase, then try saving again.",
       "duplicateSlug": "That slug or unique value is already in use.",
       "publishNeedsEnglish": "Add the required English content before publishing.",
       "portfolioNeedsConsent": "Record client consent before publishing this portfolio item.",

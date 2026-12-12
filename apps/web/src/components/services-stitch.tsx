@@ -75,7 +75,7 @@ export function ServicesStitch({ services, groups, reviews, activeGroup, activeC
       </nav>
       <section id="services-list" aria-label="Published services" aria-live="polite" className="w-full scroll-mt-24 divide-y divide-divider border-b border-divider">
         {visibleServices.length === 0 && <p className="bg-pure-white px-gutter-lg py-12 text-ink-muted lg:px-16">No services found in this group.</p>}
-        {visibleServices.map((service) => <article key={service.slug} style={{ "--service-image": `url('${serviceImages[service.slug] ?? serviceImages["software-development"]}')` } as CSSProperties} className="rc-service-row group grid grid-cols-1 gap-gutter-lg bg-pure-white px-gutter-lg py-12 text-ink-primary lg:grid-cols-[40fr_60fr] lg:px-16">
+        {visibleServices.map((service) => <article key={service.slug} style={{ "--service-image": `url('${service.image_url ?? serviceImages[service.slug] ?? serviceImages["software-development"]}')` } as CSSProperties} className="rc-service-row group grid grid-cols-1 gap-gutter-lg bg-pure-white px-gutter-lg py-12 text-ink-primary lg:grid-cols-[40fr_60fr] lg:px-16">
           <div><h2 className="font-headline text-headline-lg text-balance md:text-headline-xl">{service.name_en}</h2></div>
           <div className="flex max-w-2xl flex-col justify-between gap-gutter-md">
             <p className="font-body text-body-lg text-ink-muted">{locale === "bn" ? service.summary_bn : service.summary_en}</p>
