@@ -126,9 +126,13 @@ export async function proxy(request: NextRequest) {
           `/${locale}/admin${staffRoute.suffix}${request.nextUrl.search}`,
           request.url,
         );
+        // Preserve the locale marker when replacing next-intl's rewrite. Without
+        // it, the internal /en/admin request is canonicalized back to /admin.
+        const internalHeaders = new Headers(request.headers);
+        internalHeaders.set("x-next-intl-locale", locale);
         const response = copyLocaleCookies(
           localeResponse,
-          NextResponse.rewrite(internal, { request: { headers: request.headers } }),
+          NextResponse.rewrite(internal, { request: { headers: internalHeaders } }),
         );
         return session.applyTo(response, true);
       }

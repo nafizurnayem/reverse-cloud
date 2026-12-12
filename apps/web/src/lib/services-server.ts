@@ -101,6 +101,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
 interface DbServiceRow {
   id: string;
   image_url?: string | null;
+  show_on_home?: boolean;
   slug: string;
   category?: string | null;
   name_en: string;
@@ -156,6 +157,7 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
             ...fallback,
             id: row.id,
             image_url: row.image_url ?? null,
+            show_on_home: row.show_on_home === true,
             slug: row.slug,
             category: (row.category === "hardware" ? "hardware" : "software") as "software" | "hardware",
             name_en: row.name_en,
@@ -185,6 +187,11 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
   }
 
   return SERVICES_CATALOG;
+}
+
+export async function getHomepageServices(): Promise<ServiceDetailItem[]> {
+  // Keep selection local to the homepage; all-service consumers retain every published service.
+  return (await getPublishedServices()).filter((service) => service.show_on_home === true);
 }
 
 export async function getServiceBySlug(slug: string): Promise<ServiceDetailItem | null> {

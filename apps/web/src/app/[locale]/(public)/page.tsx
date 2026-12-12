@@ -7,7 +7,7 @@ import { ShowreelStage } from "@/components/home/showreel-stage";
 import { StudioMetrics } from "@/components/home/studio-metrics";
 import { StudioCaseStudies } from "@/components/home/studio-case-studies";
 import { StudioBooking } from "@/components/home/studio-booking";
-import { getPublishedServices } from "@/lib/services-server";
+import { getHomepageServices } from "@/lib/services-server";
 import { getApprovedReviews } from "@/lib/reviews-catalog";
 import { StudioReviewCarousel } from "@/components/home/studio-review-carousel";
 import "./studio-home.css";
@@ -50,7 +50,7 @@ export default async function HomePage({ params }: Props) {
   const language = locale === "bn" ? "bn" : "en";
   const isBn = language === "bn";
   const [services, reviews] = await Promise.all([
-    getPublishedServices(),
+    getHomepageServices(),
     getApprovedReviews(locale, false),
   ]);
 
@@ -115,6 +115,11 @@ export default async function HomePage({ params }: Props) {
                 <span className="studio-service-arrow" aria-hidden="true">↗</span>
               </Link>
             ))}
+          </div>
+          <div className="mt-6 flex justify-end">
+            <Link href="/services" className="studio-work-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+              {isBn ? "সব সেবা দেখুন" : "See all services"}<span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </section>
