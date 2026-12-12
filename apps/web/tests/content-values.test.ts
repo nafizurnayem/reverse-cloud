@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { contentErrorKey, normalizeSlug, parseJson, stringList } from "../src/lib/admin/content-values";
 
 describe("content form values", () => {
+  it("identifies the missing service image migration", () => {
+    expect(contentErrorKey({ code: "42703", message: "column services.image_url does not exist" })).toBe("serviceImageColumnMissing");
+    expect(contentErrorKey({ code: "PGRST204", message: "Could not find the 'image_url' column of 'services' in the schema cache" })).toBe("serviceImageColumnMissing");
+    expect(contentErrorKey({ code: "42703", message: "column category does not exist" })).toBe("saveFailed");
+  });
   it("normalizes editor labels into valid database slugs", () => {
     expect(normalizeSlug("  AI Chatbots & Agents  ")).toBe("ai-chatbots-agents");
     expect(normalizeSlug("বাংলা সেবা")).toBe("");

@@ -50,6 +50,7 @@ describe("published services", () => {
       data: [{
         id: "00000000-0000-4000-8000-000000000001",
         slug: "new-admin-service",
+        image_url: "https://images.example.com/Services_Page_Images/admin/service.jpg",
         name_en: "New Admin Service",
         name_bn: null,
         summary_en: "Created from the admin page.",
@@ -78,6 +79,7 @@ describe("published services", () => {
       name_bn: "New Admin Service",
       summary_bn: "Created from the admin page.",
       icon: "Globe",
+      image_url: "https://images.example.com/Services_Page_Images/admin/service.jpg",
     });
   });
 

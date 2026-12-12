@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/auth/guards";
 import { ActionMessage, CheckboxField, ContentHeader, EditorPanel, Field, FormActions, SelectField, StatusBadge, TextareaField } from "@/components/admin-content";
 import { ServiceIconPicker } from "@/components/service-icon-picker";
 import { ServiceIcon } from "@/components/service-icon";
+import { AdminServiceImageForm } from "@/components/admin-service-image-form";
 import { saveService, setServiceArchived } from "../actions";
 
 type Search = { edit?: string; saved?: string; error?: string };
@@ -45,7 +46,7 @@ export default async function ServicesPage({ params, searchParams }: { params: P
       </div>
       <ActionMessage saved={query.saved ? t("saved") : null} error={errorMessage} />
       <EditorPanel title={selected ? t("editItem") : t("newService")} defaultOpen={Boolean(selected)}>
-        <form action={saveService} className="content-form">
+        <AdminServiceImageForm key={selected?.id ?? "new"} action={saveService} locale={locale} currentImage={selected?.image_url}>
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={selected?.id ?? ""} />
           <Field label={t("fields.nameEn")} name="name_en" defaultValue={selected?.name_en} required />
           <Field label={t("fields.nameBn")} name="name_bn" defaultValue={selected?.name_bn} />
@@ -64,7 +65,7 @@ export default async function ServicesPage({ params, searchParams }: { params: P
           <Field label={t("fields.sortOrder")} name="sort_order" type="number" defaultValue={selected?.sort_order ?? 0} />
           <CheckboxField label={t("fields.published")} name="is_published" defaultChecked={selected ? selected.is_published : true} hint={t("hints.servicePublish")} />
           <FormActions saveLabel={t("save")} cancelLabel={t("cancel")} cancelHref="/admin/content/services" />
-        </form>
+        </AdminServiceImageForm>
       </EditorPanel>
       <section className="content-list"><div className="content-list-heading"><h2>{t("allItems")}</h2><span>{items.length}</span></div>
         <div className="content-table-wrap"><table className="content-table"><thead><tr><th>{t("fields.nameEn")}</th><th>{t("fields.category")}</th><th>{t("fields.pricingModel")}</th><th>{t("status")}</th><th>{t("actions")}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td><div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}><div style={{ width: "2rem", height: "2rem", display: "grid", placeItems: "center", borderRadius: "0.5rem", background: "rgba(var(--primary), 0.1)", flexShrink: 0, overflow: "hidden", padding: "0.25rem" }}><ServiceIcon icon={item.icon} className="h-4 w-4 text-primary" imgClassName="h-4 w-4 object-contain" /></div><div><strong>{item.name_en}</strong><small>{item.slug}</small></div></div></td><td><span style={{ display: "inline-block", padding: "0.15rem 0.5rem", borderRadius: "999px", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", background: item.category === "hardware" ? "rgba(245, 158, 11, 0.12)" : "rgba(59, 130, 246, 0.12)", color: item.category === "hardware" ? "#d97706" : "#2563eb", border: `1px solid ${item.category === "hardware" ? "rgba(245, 158, 11, 0.3)" : "rgba(59, 130, 246, 0.3)"}` }}>{t(`options.${item.category ?? "software"}`)}</span></td><td>{t(`options.${item.pricing_model}`)}</td><td><StatusBadge active={Boolean(item.archived_at) || item.is_published} activeLabel={item.archived_at ? t("archived") : t("published")} inactiveLabel={t("draft")} warning={Boolean(item.archived_at)} /></td><td><div className="content-row-actions"><Link href={`/admin/content/services?edit=${item.id}`}>{t("edit")}</Link><form action={setServiceArchived}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="id" value={item.id}/><input type="hidden" name="archived" value={item.archived_at ? "false" : "true"}/><button type="submit">{item.archived_at ? t("restore") : t("archive")}</button></form></div></td></tr>)}</tbody></table></div>

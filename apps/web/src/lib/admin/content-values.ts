@@ -1,5 +1,6 @@
 export type ContentErrorKey =
   | "categoryColumnMissing"
+  | "serviceImageColumnMissing"
   | "duplicateSlug"
   | "publishNeedsEnglish"
   | "portfolioNeedsConsent"
@@ -58,6 +59,9 @@ export function parseJson(value: string): unknown {
 
 export function contentErrorKey(error: { code?: string; message?: string } | null) {
   if (!error) return "saveFailed" satisfies ContentErrorKey;
+  if ((error.code === "PGRST204" || error.code === "42703") && error.message?.includes("image_url")) {
+    return "serviceImageColumnMissing" satisfies ContentErrorKey;
+  }
   if (error.code === "23505") return "duplicateSlug" satisfies ContentErrorKey;
   if (error.code === "23514") {
     if (error.message?.includes("portfolio_publish_needs_consent")) {

@@ -3,6 +3,7 @@ export type PricingModel = "fixed" | "hourly" | "retainer" | "custom";
 
 export interface ServiceDetailItem {
   id?: string;
+  image_url?: string | null;
   slug: string;
   category?: "software" | "hardware";
   name_en: string;
