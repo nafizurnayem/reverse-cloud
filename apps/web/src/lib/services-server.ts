@@ -1,6 +1,7 @@
 import "server-only";
 import { getPublicSupabaseEnv } from "./supabase/env";
 import { createClient } from "./supabase/server";
+import { deliverablesOrFallback, processOrFallback } from "./service-detail-sections";
 import {
   SERVICES_CATALOG,
   ServiceDetailItem,
@@ -102,6 +103,10 @@ interface DbServiceRow {
   id: string;
   image_url?: string | null;
   show_on_home?: boolean;
+  deliverables_en?: unknown;
+  deliverables_bn?: unknown;
+  process_en?: unknown;
+  process_bn?: unknown;
   slug: string;
   category?: string | null;
   name_en: string;
@@ -170,10 +175,10 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
             starting_from_usd: row.starting_from_usd === null ? null : Number(row.starting_from_usd),
             sort_order: row.sort_order,
             icon: row.icon || fallback?.icon || "Globe",
-            deliverables_en: fallback?.deliverables_en || [],
-            deliverables_bn: fallback?.deliverables_bn || [],
-            process_en: fallback?.process_en || [],
-            process_bn: fallback?.process_bn || [],
+            deliverables_en: deliverablesOrFallback(row.deliverables_en, fallback?.deliverables_en || []),
+            deliverables_bn: deliverablesOrFallback(row.deliverables_bn, fallback?.deliverables_bn || []),
+            process_en: processOrFallback(row.process_en, fallback?.process_en || []),
+            process_bn: processOrFallback(row.process_bn, fallback?.process_bn || []),
             tech_stack: fallback?.tech_stack || [],
             faqs_en: fallback?.faqs_en || [],
             faqs_bn: fallback?.faqs_bn || [],
@@ -281,6 +286,10 @@ export async function getServiceBySlug(slug: string): Promise<ServiceDetailItem 
     ...base,
     id: dbService.id,
     image_url: dbService.image_url ?? null,
+    deliverables_en: deliverablesOrFallback(dbService.deliverables_en, base.deliverables_en),
+    deliverables_bn: deliverablesOrFallback(dbService.deliverables_bn, base.deliverables_bn),
+    process_en: processOrFallback(dbService.process_en, base.process_en),
+    process_bn: processOrFallback(dbService.process_bn, base.process_bn),
     name_en: dbService.name_en || base.name_en,
     name_bn: dbService.name_bn || base.name_bn,
     summary_en: dbService.summary_en || base.summary_en,

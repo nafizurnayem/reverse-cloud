@@ -299,6 +299,7 @@
     "errors": {
       "categoryColumnMissing": "ডাটাবেস মাইগ্রেশন প্রয়োজন: ক্যাটাগরি কলামটি ডাটাবেসে নেই। Supabase SQL Editor-এ মাইগ্রেশন 0038 চালান।",
       "serviceImageColumnMissing": "ডাটাবেসে সার্ভিসের ছবির কলাম নেই। Supabase-এ 0040_service_images.sql মাইগ্রেশন চালিয়ে আবার সেভ করুন।",
+      "serviceDetailsColumnMissing": "সার্ভিসের বিস্তারিত তথ্যের কলাম নেই। Supabase-এ 0043_service_detail_sections.sql মাইগ্রেশন চালিয়ে আবার সেভ করুন।",
       "duplicateSlug": "এই স্লাগ বা অনন্য মানটি ইতিমধ্যে ব্যবহৃত হচ্ছে।",
       "publishNeedsEnglish": "প্রকাশের আগে প্রয়োজনীয় ইংরেজি কনটেন্ট যোগ করুন।",
       "portfolioNeedsConsent": "পোর্টফোলিও প্রকাশের আগে ক্লায়েন্ট সম্মতি রেকর্ড করুন।",

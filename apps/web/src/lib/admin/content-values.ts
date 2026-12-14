@@ -1,6 +1,7 @@
 export type ContentErrorKey =
   | "categoryColumnMissing"
   | "serviceImageColumnMissing"
+  | "serviceDetailsColumnMissing"
   | "duplicateSlug"
   | "publishNeedsEnglish"
   | "portfolioNeedsConsent"
@@ -61,6 +62,9 @@ export function contentErrorKey(error: { code?: string; message?: string } | nul
   if (!error) return "saveFailed" satisfies ContentErrorKey;
   if ((error.code === "PGRST204" || error.code === "42703") && error.message?.includes("image_url")) {
     return "serviceImageColumnMissing" satisfies ContentErrorKey;
+  }
+  if ((error.code === "PGRST204" || error.code === "42703") && /deliverables_(en|bn)|process_(en|bn)/.test(error.message ?? "")) {
+    return "serviceDetailsColumnMissing" satisfies ContentErrorKey;
   }
   if (error.code === "23505") return "duplicateSlug" satisfies ContentErrorKey;
   if (error.code === "23514") {
