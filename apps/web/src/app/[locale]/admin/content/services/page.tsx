@@ -8,6 +8,9 @@ import { ActionMessage, CheckboxField, ContentHeader, EditorPanel, Field, FormAc
 import { ServiceIconPicker } from "@/components/service-icon-picker";
 import { ServiceIcon } from "@/components/service-icon";
 import { AdminServiceImageForm } from "@/components/admin-service-image-form";
+import { AdminServiceDetailSections } from "@/components/admin-service-detail-sections";
+import { SERVICES_CATALOG } from "@/lib/services-catalog";
+import { deliverablesOrFallback, processOrFallback } from "@/lib/service-detail-sections";
 import { saveService, setServiceArchived } from "../actions";
 
 type Search = { edit?: string; saved?: string; error?: string };
@@ -24,6 +27,7 @@ export default async function ServicesPage({ params, searchParams }: { params: P
   const missingCategoryColumn = Boolean(catErr && (catErr.message?.includes("category") || catErr.code === "PGRST204" || catErr.code === "42703"));
   const items = data ?? [];
   const selected = items.find((item) => item.id === query.edit);
+  const catalog = SERVICES_CATALOG.find((item) => item.slug === selected?.slug);
   const errorMessage = query.error ? t(`errors.${query.error}`) : null;
   return (
     <main className="admin-page content-page">
@@ -60,6 +64,13 @@ export default async function ServicesPage({ params, searchParams }: { params: P
           <TextareaField label={t("fields.summaryBn")} name="summary_bn" defaultValue={selected?.summary_bn} />
           <TextareaField label={t("fields.bodyEn")} name="body_en" defaultValue={selected?.body_en} rows={8} />
           <TextareaField label={t("fields.bodyBn")} name="body_bn" defaultValue={selected?.body_bn} rows={8} />
+          <AdminServiceDetailSections
+            locale={locale}
+            deliverablesEn={deliverablesOrFallback(selected?.deliverables_en, catalog?.deliverables_en ?? [])}
+            deliverablesBn={deliverablesOrFallback(selected?.deliverables_bn, catalog?.deliverables_bn ?? [])}
+            processEn={processOrFallback(selected?.process_en, catalog?.process_en ?? [])}
+            processBn={processOrFallback(selected?.process_bn, catalog?.process_bn ?? [])}
+          />
           <SelectField label={t("fields.pricingModel")} name="pricing_model" defaultValue={selected?.pricing_model ?? "custom"}><option value="fixed">{t("options.fixed")}</option><option value="hourly">{t("options.hourly")}</option><option value="retainer">{t("options.retainer")}</option><option value="custom">{t("options.custom")}</option></SelectField>
           <Field label={t("fields.startingUsd")} name="starting_from_usd" type="number" min="0" step="0.01" defaultValue={selected?.starting_from_usd} />
           <Field label={t("fields.sortOrder")} name="sort_order" type="number" defaultValue={selected?.sort_order ?? 0} />

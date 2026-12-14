@@ -54,4 +54,21 @@ describe("service image save isolation", () => {
     expect(mocks.insert).toHaveBeenCalledTimes(1);
     expect(mocks.insert.mock.calls[0][0]).toMatchObject({ category: "hardware" });
   });
+  it("saves repeatable detail sections only when the form supplies them", async () => {
+    const details = JSON.stringify({ deliverables: [{ en: "Secure API", bn: "" }], process: [{ titleEn: "Design", titleBn: "", descriptionEn: "Plan the work", descriptionBn: "" }] });
+    await expect(saveService(form({ service_details: details }))).rejects.toThrow("saved=1");
+    expect(mocks.insert.mock.calls[0][0]).toMatchObject({
+      deliverables_en: ["Secure API"], deliverables_bn: ["Secure API"],
+      process_en: [{ step: 1, title: "Design", description: "Plan the work" }],
+    });
+  });
+  it("does not update a service for invalid detail entries", async () => {
+    await expect(saveService(form({ service_details: '{"deliverables":[{"en":"","bn":""}],"process":[]}' }))).rejects.toThrow("error=invalidInput");
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it("explains when the detail columns are missing instead of retrying another payload", async () => {
+    mocks.insert.mockResolvedValue({ error: { code: "PGRST204", message: "Could not find the 'deliverables_en' column of 'services'" } });
+    await expect(saveService(form({ service_details: '{"deliverables":[],"process":[]}' }))).rejects.toThrow("error=serviceDetailsColumnMissing");
+    expect(mocks.insert).toHaveBeenCalledTimes(1);
+  });
 });

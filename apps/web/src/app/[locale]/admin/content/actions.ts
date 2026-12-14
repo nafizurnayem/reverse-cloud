@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { requirePermission } from "@/lib/auth/guards";
 import { isManagedServiceImageUrl } from "@/lib/r2-service-images";
+import { parseServiceDetailSections } from "@/lib/service-detail-sections";
 import type { Locale } from "@/lib/auth/routes";
 import { staffDashboardPath, type StaffAccess } from "@/lib/auth/permissions";
 import {
@@ -72,6 +73,9 @@ export async function saveService(formData: FormData) {
   const isPublished = checkbox(formData, "is_published");
   const uploadedImageUrl = text(formData, "uploaded_image_url");
   if (uploadedImageUrl && !isManagedServiceImageUrl(uploadedImageUrl)) actionError(access, "services", "invalidInput");
+  const rawDetails = formData.get("service_details");
+  const details = typeof rawDetails === "string" ? parseServiceDetailSections(rawDetails) : undefined;
+  if (rawDetails !== null && !details) actionError(access, "services", "invalidInput");
   const rawSummaryEn = optionalText(formData, "summary_en");
   const rawBodyEn = optionalText(formData, "body_en");
   const summaryEn = rawSummaryEn || (isPublished ? nameEn : null);
@@ -102,6 +106,7 @@ export async function saveService(formData: FormData) {
     slug,
     category,
     ...(uploadedImageUrl ? { image_url: uploadedImageUrl } : {}),
+    ...(details ?? {}),
     name_en: nameEn,
     name_bn: optionalText(formData, "name_bn"),
     summary_en: summaryEn,

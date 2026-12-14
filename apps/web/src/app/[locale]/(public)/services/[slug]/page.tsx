@@ -224,7 +224,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                 <CardHeader className="space-y-2 pb-3">
                   <div className="flex items-center justify-between">
                     <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 font-mono text-sm font-bold text-primary">
-                      0{step.step}
+                      {String(step.step).padStart(2, "0")}
                     </span>
                   </div>
                   <CardTitle className="text-lg font-bold">{step.title}</CardTitle>

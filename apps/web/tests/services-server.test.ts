@@ -105,6 +105,20 @@ describe("published services", () => {
     });
   });
 
+  it("uses saved detail sections for a service while retaining catalog sections for older rows", async () => {
+    const rows = [
+      { slug: "website-development", name_en: "Website Development", deliverables_en: ["Custom delivery"], deliverables_bn: ["কাস্টম ডেলিভারি"], process_en: [{ title: "Plan", description: "Scope" }], process_bn: [{ title: "পরিকল্পনা", description: "পরিধি" }] },
+      { slug: "ai-automation", name_en: "AI Automation", deliverables_en: null, process_en: null },
+    ];
+    const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), is: vi.fn().mockReturnThis(), order: vi.fn().mockResolvedValue({ data: rows, error: null }) };
+    mocks.createClient.mockResolvedValue({ from: vi.fn().mockReturnValue(query) });
+    const services = await getPublishedServices();
+    expect(services[0].deliverables_en).toEqual(["Custom delivery"]);
+    expect(services[0].process_en).toEqual([{ step: 1, title: "Plan", description: "Scope" }]);
+    expect(services[1].deliverables_en.length).toBeGreaterThan(0);
+    expect(services[1].process_en.length).toBeGreaterThan(0);
+  });
+
   it("only includes published group members with the matching category", async () => {
     const groups = [{ id: "hardware-group", slug: "devices", name_en: "Devices", sort_order: 1, category: "hardware" }];
     const members = [
