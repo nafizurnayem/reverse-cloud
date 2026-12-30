@@ -109,7 +109,7 @@ function useSlidingHighlight(selectedKey: string | null, layoutKey: string) {
 }
 
 const highlightClass =
-  "pointer-events-none absolute left-0 top-0 z-0 bg-primary opacity-0 shadow-card transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+  "pointer-events-none absolute left-0 top-0 z-0 bg-primary opacity-0 shadow-card transition-[transform,width,height,opacity] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
 // Names are letters only (any language), with spaces, dots, hyphens and apostrophes.
 const NAME_BLOCKED_CHARACTERS = /[^\p{L}\p{M}\s.'-]/gu;

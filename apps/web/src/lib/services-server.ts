@@ -102,6 +102,7 @@ export async function getPublishedServiceGroups(locale: string): Promise<Service
 interface DbServiceRow {
   id: string;
   image_url?: string | null;
+  detail_image_urls?: unknown;
   show_on_home?: boolean;
   deliverables_en?: unknown;
   deliverables_bn?: unknown;
@@ -162,6 +163,7 @@ export async function getPublishedServices(): Promise<ServiceDetailItem[]> {
             ...fallback,
             id: row.id,
             image_url: row.image_url ?? null,
+            detail_image_urls: Array.isArray(row.detail_image_urls) ? row.detail_image_urls.filter((url): url is string => typeof url === "string") : [],
             show_on_home: row.show_on_home === true,
             slug: row.slug,
             category: (row.category === "hardware" ? "hardware" : "software") as "software" | "hardware",
@@ -286,6 +288,7 @@ export async function getServiceBySlug(slug: string): Promise<ServiceDetailItem 
     ...base,
     id: dbService.id,
     image_url: dbService.image_url ?? null,
+    detail_image_urls: Array.isArray(dbService.detail_image_urls) ? dbService.detail_image_urls.filter((url): url is string => typeof url === "string") : [],
     deliverables_en: deliverablesOrFallback(dbService.deliverables_en, base.deliverables_en),
     deliverables_bn: deliverablesOrFallback(dbService.deliverables_bn, base.deliverables_bn),
     process_en: processOrFallback(dbService.process_en, base.process_en),

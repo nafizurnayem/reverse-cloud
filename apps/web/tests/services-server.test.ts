@@ -73,6 +73,7 @@ describe("published services", () => {
         id: "00000000-0000-4000-8000-000000000001",
         slug: "new-admin-service",
         image_url: "https://images.example.com/Services_Page_Images/admin/service.jpg",
+        detail_image_urls: ["https://images.example.com/Services_Page_Images/admin/detail.jpg"],
         name_en: "New Admin Service",
         name_bn: null,
         summary_en: "Created from the admin page.",
@@ -102,6 +103,7 @@ describe("published services", () => {
       summary_bn: "Created from the admin page.",
       icon: "Globe",
       image_url: "https://images.example.com/Services_Page_Images/admin/service.jpg",
+      detail_image_urls: ["https://images.example.com/Services_Page_Images/admin/detail.jpg"],
     });
   });
 

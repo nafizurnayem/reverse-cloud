@@ -12,6 +12,7 @@ import {
 } from "@/lib/services-catalog";
 import { getPublishedServices, getServiceBySlug } from "@/lib/services-server";
 import { ServiceIcon } from "@/components/service-icon";
+import { ServiceDetailBackground } from "@/components/service-detail-background";
 
 import {
   ArrowLeft,
@@ -75,6 +76,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   const name = locale === "bn" ? service.name_bn : service.name_en;
   const summary = locale === "bn" ? service.summary_bn : service.summary_en;
   const body = locale === "bn" ? service.body_bn : service.body_en;
+  const hasDetailImages = Boolean(service.detail_image_urls?.length);
   const deliverables = locale === "bn" ? service.deliverables_bn : service.deliverables_en;
   const processSteps = locale === "bn" ? service.process_bn : service.process_en;
   const faqs = locale === "bn" ? service.faqs_bn : service.faqs_en;
@@ -112,29 +114,30 @@ export default async function ServiceDetailPage({ params }: Props) {
       </nav>
 
       {/* Hero Header */}
-      <header className="rounded-2xl border border-border/70 bg-gradient-to-b from-card to-background p-6 shadow-sm sm:p-10 lg:p-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+      <header className={`relative isolate overflow-hidden rounded-2xl border p-6 shadow-sm sm:p-10 lg:p-12 ${hasDetailImages ? "border-slate-800 bg-slate-950 text-white" : "border-border/70 bg-gradient-to-b from-card to-background"}`}>
+        {hasDetailImages && <ServiceDetailBackground images={service.detail_image_urls!} />}
+        <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="space-y-4 md:max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Badge variant="outline" className="border-brand-accent/50 bg-brand-accent/10 text-primary font-medium">
+              <Badge variant="outline" className={`font-medium ${hasDetailImages ? "border-white/40 bg-white/15 text-white" : "border-brand-accent/50 bg-brand-accent/10 text-primary"}`}>
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                 {pricingLabel}
               </Badge>
-              <Badge variant="secondary" className="font-mono text-xs">
+              <Badge variant="secondary" className={`font-mono text-xs ${hasDetailImages ? "bg-white/15 text-white" : ""}`}>
                 {service.slug}
               </Badge>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary shadow-sm overflow-hidden p-2">
+              <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl shadow-sm overflow-hidden p-2 ${hasDetailImages ? "bg-white/15 text-white" : "bg-primary/10 text-primary"}`}>
                 <ServiceIcon icon={service.icon} className="h-6 w-6" imgClassName="h-6 w-6 object-contain" />
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+              <h1 className={`text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl ${hasDetailImages ? "text-white" : ""}`}>
                 {name}
               </h1>
             </div>
 
-            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            <p className={`text-lg leading-relaxed sm:text-xl ${hasDetailImages ? "text-white/85" : "text-muted-foreground"}`}>
               {summary}
             </p>
           </div>
@@ -164,11 +167,11 @@ export default async function ServiceDetailPage({ params }: Props) {
 
         {/* Detailed Body Overview */}
         {body && (
-          <div className="mt-8 border-t border-border/60 pt-6">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className={`relative z-10 mt-8 border-t pt-6 ${hasDetailImages ? "border-white/30" : "border-border/60"}`}>
+            <h2 className={`text-xs font-semibold uppercase tracking-wider ${hasDetailImages ? "text-white/75" : "text-muted-foreground"}`}>
               {t("overview")}
             </h2>
-            <p className="mt-2 text-base leading-relaxed text-foreground/90 sm:text-lg">
+            <p className={`mt-2 text-base leading-relaxed sm:text-lg ${hasDetailImages ? "text-white/90" : "text-foreground/90"}`}>
               {body}
             </p>
           </div>

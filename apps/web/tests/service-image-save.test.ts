@@ -28,6 +28,7 @@ describe("service image save isolation", () => {
     const id = "00000000-0000-4000-8000-000000000001";
     await expect(saveService(form({ id }))).rejects.toThrow("redirect:/admin/content/services?saved=1");
     expect(mocks.update.mock.calls[0][0]).not.toHaveProperty("image_url");
+    expect(mocks.update.mock.calls[0][0]).not.toHaveProperty("detail_image_urls");
     expect(mocks.update.mock.calls[0][0]).toMatchObject({ icon: "Globe", slug: "existing-service" });
     expect(mocks.eq).toHaveBeenCalledWith("id", id);
     expect(mocks.from).toHaveBeenCalledTimes(1);
@@ -70,5 +71,23 @@ describe("service image save isolation", () => {
     mocks.insert.mockResolvedValue({ error: { code: "PGRST204", message: "Could not find the 'deliverables_en' column of 'services'" } });
     await expect(saveService(form({ service_details: '{"deliverables":[],"process":[]}' }))).rejects.toThrow("error=serviceDetailsColumnMissing");
     expect(mocks.insert).toHaveBeenCalledTimes(1);
+  });
+  it("saves detail gallery separately from the listing image and permits removal", async () => {
+    const first = "https://images.example.com/Services_Page_Images/admin/00000000-0000-4000-8000-000000000001.png";
+    const second = "https://images.example.com/Services_Page_Images/admin/00000000-0000-4000-8000-000000000002.webp";
+    await expect(saveService(form({ detail_image_urls: JSON.stringify([first, second]) }))).rejects.toThrow("saved=1");
+    expect(mocks.insert.mock.calls[0][0]).toMatchObject({ detail_image_urls: [first, second] });
+    expect(mocks.insert.mock.calls[0][0]).not.toHaveProperty("image_url");
+    await expect(saveService(form({ id: "00000000-0000-4000-8000-000000000001", detail_image_urls: "[]" }))).rejects.toThrow("saved=1");
+    expect(mocks.update.mock.calls[0][0].detail_image_urls).toEqual([]);
+  });
+  it("rejects untrusted or malformed gallery URLs without saving", async () => {
+    await expect(saveService(form({ detail_image_urls: '["https://unrelated.example/image.png"]' }))).rejects.toThrow("error=invalidInput");
+    await expect(saveService(form({ detail_image_urls: "not json" }))).rejects.toThrow("error=invalidInput");
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+  it("reports the gallery migration when its column is missing", async () => {
+    mocks.insert.mockResolvedValue({ error: { code: "PGRST204", message: "Could not find the 'detail_image_urls' column of 'services'" } });
+    await expect(saveService(form({ detail_image_urls: "[]" }))).rejects.toThrow("error=serviceDetailImagesColumnMissing");
   });
 });
