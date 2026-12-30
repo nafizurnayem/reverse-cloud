@@ -73,6 +73,21 @@ export async function saveService(formData: FormData) {
   const isPublished = checkbox(formData, "is_published");
   const uploadedImageUrl = text(formData, "uploaded_image_url");
   if (uploadedImageUrl && !isManagedServiceImageUrl(uploadedImageUrl)) actionError(access, "services", "invalidInput");
+  const rawDetailImages = formData.get("detail_image_urls");
+  let detailImages: string[] | undefined;
+  if (rawDetailImages !== null) {
+    if (typeof rawDetailImages !== "string") actionError(access, "services", "invalidInput");
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawDetailImages);
+    } catch {
+      actionError(access, "services", "invalidInput");
+    }
+    if (!Array.isArray(parsed) || parsed.length > 20 || parsed.some((url) => typeof url !== "string" || !isManagedServiceImageUrl(url)) || new Set(parsed).size !== parsed.length) {
+      actionError(access, "services", "invalidInput");
+    }
+    detailImages = parsed;
+  }
   const rawDetails = formData.get("service_details");
   const details = typeof rawDetails === "string" ? parseServiceDetailSections(rawDetails) : undefined;
   if (rawDetails !== null && !details) actionError(access, "services", "invalidInput");
@@ -106,6 +121,7 @@ export async function saveService(formData: FormData) {
     slug,
     category,
     ...(uploadedImageUrl ? { image_url: uploadedImageUrl } : {}),
+    ...(detailImages ? { detail_image_urls: detailImages } : {}),
     ...(details ?? {}),
     name_en: nameEn,
     name_bn: optionalText(formData, "name_bn"),

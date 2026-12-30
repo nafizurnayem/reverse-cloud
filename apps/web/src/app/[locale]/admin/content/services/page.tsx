@@ -50,7 +50,7 @@ export default async function ServicesPage({ params, searchParams }: { params: P
       </div>
       <ActionMessage saved={query.saved ? t("saved") : null} error={errorMessage} />
       <EditorPanel title={selected ? t("editItem") : t("newService")} defaultOpen={Boolean(selected)}>
-        <AdminServiceImageForm key={selected?.id ?? "new"} action={saveService} locale={locale} currentImage={selected?.image_url}>
+        <AdminServiceImageForm key={selected?.id ?? "new"} action={saveService} locale={locale} currentImage={selected?.image_url} currentDetailImages={Array.isArray(selected?.detail_image_urls) ? selected.detail_image_urls.filter((url: unknown): url is string => typeof url === "string") : []}>
           <input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={selected?.id ?? ""} />
           <Field label={t("fields.nameEn")} name="name_en" defaultValue={selected?.name_en} required />
           <Field label={t("fields.nameBn")} name="name_bn" defaultValue={selected?.name_bn} />

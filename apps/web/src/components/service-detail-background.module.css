@@ -1,0 +1,12 @@
+.slideIn {
+  animation: slide-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideIn { animation: none; }
+}
